@@ -12,9 +12,13 @@
   // lugares: em quais telas a pergunta aparece primeiro
   const PERGUNTAS = [
     { id: 'cert', p: 'Como vejo os certificados de um servidor?', lugares: ['inicio', 'certificados'], chaves: 'certificado ver baixar abrir procurar servidor',
-      r: '<ol><li>Toque em <b>Certificados</b>.</li><li>Digite pelo menos 3 letras do nome.</li><li>Toque no nome e escolha <b>Abrir</b>, <b>Baixar</b> ou <b>Enviar por e-mail</b>.</li></ol><p>Dá para ver os de qualquer servidor da rede. O CPF nunca aparece.</p>', ir: '#/certificados' },
-    { id: 'correcao', p: 'O certificado está errado. O que faço?', lugares: ['inicio', 'certificados', 'pedidos'], chaves: 'correcao corrigir errado horas nome falta certificado pedido',
-      r: '<ol><li>Abra o certificado do servidor.</li><li>Toque em <b>Pedir correção</b> e escolha o que está errado.</li><li>Explique em poucas palavras e envie.</li></ol><p>O pedido vai direto para quem fez a formação. A resposta aparece em <b>Meus pedidos</b>.</p>', ir: '#/certificados' },
+      r: '<ol><li>Toque em <b>Consultar certificados</b>. Já aparecem os da sua escola.</li><li>Para outro servidor, digite pelo menos 3 letras do nome. Use os filtros de ano, formação e situação.</li><li>Escolha <b>Abrir</b>, <b>Baixar</b> ou <b>Enviar por e-mail</b>.</li></ol><p>O CPF nunca aparece.</p>', ir: '#/certificados' },
+    { id: 'correcao', p: 'O certificado está errado. O que faço?', lugares: ['certificados', 'pedidos'], chaves: 'correcao corrigir errado horas nome falta certificado pedido',
+      r: '<ol><li>Em <b>Consultar certificados</b>, procure a pessoa.</li><li>No certificado, toque em <b>Corrigir</b> e escolha o que está errado.</li><li>Envie. O pedido vai direto para quem fez a formação.</li></ol><p>A resposta aparece em <b>Pedidos de correção</b>.</p>', ir: '#/certificados' },
+    { id: 'naorecebi', p: 'A pessoa participou e não recebeu o certificado', lugares: ['inicio', 'certificados', 'eventos', 'pedidos'], chaves: 'participou nao recebeu nao saiu certificado sumiu nao aparece evento',
+      r: '<ol><li>Veja em <b>Eventos com certificado</b> se o evento já teve certificado. Muitos entram no certificado da Formação em Rede.</li><li>Se o certificado já saiu e o nome não aparece, faça o pedido <b>"participou e não recebeu"</b> em Pedidos de correção.</li></ol>', ir: '#/eventos' },
+    { id: 'relescola', p: 'Como confiro a lista da escola com o certificado?', lugares: ['inicio', 'relatorio', 'certificados'], chaves: 'relatorio escola lista conferir imprimir pdf horas aviso',
+      r: '<p>Abra o <b>Relatório da escola</b>. Ele mostra cada encontro (✓ ou –), as horas da lista e as horas do certificado. Use <b>Só quem tem aviso</b> para ver o que precisa de atenção, e <b>Imprimir ou salvar em PDF</b>.</p>', ir: '#/relatorio-escola' },
     { id: 'ponto', p: 'Como vejo quem esteve em formação (ponto)?', lugares: ['inicio', 'formacao'], chaves: 'ponto presenca formacao falta justificar mes evento esteve professor',
       r: '<p>Toque em <b>Quem está em formação</b> e escolha o mês. Aparecem as presenças dos servidores da escola nos eventos formativos, com dia, período e horas.</p>', ir: '#/formacao' },
     { id: 'encontro', p: 'Como marco um encontro na escola?', lugares: ['inicio', 'escola'], chaves: 'marcar encontro formacao escola agendar data',

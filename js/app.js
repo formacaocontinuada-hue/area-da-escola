@@ -95,7 +95,7 @@
   document.addEventListener('input', (ev) => {
     const el = ev.target;
     if (el.hasAttribute('data-busca-cert')) {
-      AF.estado.busca = el.value; const pos = el.selectionStart; AF.desenhar(true);
+      AF.estado.cert.termo = el.value; const pos = el.selectionStart; AF.desenhar(true);
       const b = $('busca'); b.focus(); try { b.setSelectionRange(pos, pos); } catch (e) { /* nada */ }
       return;
     }

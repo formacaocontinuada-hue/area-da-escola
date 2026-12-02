@@ -98,7 +98,7 @@
 /* ===== Fase 1b: telas que faltavam ===== */
 .af-h2 { margin: 0 0 4px; color: var(--navy); font-size: 1.3rem; line-height: 1.2; }
 .af-rotulo { margin: 12px 0 6px; font-weight: 800; color: var(--navy); }
-.af-ajuda { display: block; margin-top: 4px; font-weight: 400; color: var(--muted); font-size: 0.84rem; }
+.af-dica { display: block; margin-top: 4px; font-weight: 400; color: var(--muted); font-size: 0.84rem; }
 .af-link { padding: 6px 0; border: 0; background: none; color: var(--blue); font: 700 0.95rem var(--font); text-decoration: underline; cursor: pointer; text-align: left; }
 .af-form { display: grid; gap: 14px; }
 .af-form .field textarea, .af-form .field input, .af-form .field select { font-size: 1rem; }
@@ -249,3 +249,21 @@
 .af-numeros a { display: grid; gap: 2px; padding: 14px; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface); box-shadow: var(--shadow-sm); color: var(--muted); text-decoration: none; font-size: 0.86rem; }
 .af-numeros b { font-size: 1.8rem; color: var(--navy); line-height: 1.1; }
 .af-leitor .af-link { text-align: center; }
+
+/* Certificados (Área da Escola) */
+.af-tres { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.af-numeros > span { display: grid; gap: 2px; padding: 14px; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface); box-shadow: var(--shadow-sm); color: var(--muted); font-size: 0.86rem; }
+.af-tabela-rolar { overflow-x: auto; margin-top: 8px; }
+.af-tabela { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+.af-tabela th, .af-tabela td { padding: 8px 6px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+.af-tabela th { color: var(--muted); font-size: 0.8rem; white-space: nowrap; }
+.af-tabela .af-c { text-align: center; white-space: nowrap; }
+.af-tabela small { color: #8a6212; }
+.af-com-aviso { background: #fffbef; }
+.af-opcao span { text-decoration: underline; }
+a.af-opcao { text-decoration: none; }
+@media (max-width: 600px) { .af-tres { grid-template-columns: 1fr; } }
+@media print {
+  .topbar, .sidebar, .backdrop, .af-robo, .af-ajuda, .af-caminho, .af-guia, .af-acoes-linha, .af-chips, .site-footer, .af-aviso { display: none !important; }
+  .main { padding: 0 !important; } .panel { box-shadow: none !important; break-inside: avoid; }
+}

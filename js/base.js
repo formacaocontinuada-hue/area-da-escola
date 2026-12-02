@@ -55,7 +55,7 @@ window.AF = (function () {
   const botao = (acao, texto, cls, attrs) => '<button class="button ' + (cls || 'button-primary') + '" type="button" data-acao="' + acao + '"' + (attrs || '') + '>' + esc(texto) + '</button>';
   const link = (href, texto, cls) => '<a class="button ' + (cls || 'button-primary') + '" href="' + href + '">' + esc(texto) + '</a>';
   const acoes = (...b) => '<div class="af-acoes-linha">' + b.join('') + '</div>';
-  const campo = (rotulo, input, ajuda) => '<label class="field"><span>' + esc(rotulo) + '</span>' + input + (ajuda ? '<small class="af-ajuda">' + ajuda + '</small>' : '') + '</label>';
+  const campo = (rotulo, input, ajuda) => '<label class="field"><span>' + esc(rotulo) + '</span>' + input + (ajuda ? '<small class="af-dica">' + ajuda + '</small>' : '') + '</label>';
   const barra = (feito, total) => '<span class="af-barra" role="img" aria-label="' + feito + ' de ' + total + '"><span style="width:' + (total ? Math.min(100, Math.round(100 * feito / total)) : 0) + '%"></span></span>';
 
   /* Aviso rápido */

@@ -63,104 +63,35 @@
     const hora = new Date().getHours();
     const saud = hora < 12 ? 'Bom dia' : (hora < 18 ? 'Boa tarde' : 'Boa noite');
     const semRel = D.encontros.filter((e) => e.data < AF.hoje() && !(e.relatorio && e.relatorio.feito));
-    const respondidos = D.pedidos.filter((m) => m.situacao !== 'Aguardando' && !m.visto);
+    const respondidos = D.pedidos.filter((m) => m.situacao === 'Respondido' && !m.visto);
     const proximos = D.encontros.filter((e) => e.data >= AF.hoje());
     const emFormacao = new Set(D.presencasRede.map((x) => x.p)).size;
     return {
       titulo: 'Início da Escola', lugar: 'inicio', caminho: [],
       html: guia(hora < 12 ? 'bom-dia' : (hora < 18 ? 'boa-tarde' : 'boa-noite'), '<b>' + saud + ', ' + esc(AF.usuario.nome.split(' ')[0]) + '!</b> O que a escola precisa hoje? Toque num dos cartões.') +
         '<div class="af-numeros">' +
-          '<a href="#/quadro"><b>' + D.pessoas.length + '</b><span>servidores no quadro</span></a>' +
+          '<a href="#/certificados"><b>' + D.certificados.filter((c) => c.situacao === 'Ativo' && D.pessoas.some((p) => p.id === c.p)).length + '</b><span>certificados ativos</span></a>' +
           '<a href="#/formacao"><b>' + emFormacao + '</b><span>com presença em formação</span></a>' +
           '<a href="#/escola"><b>' + proximos.length + '</b><span>' + (proximos.length === 1 ? 'encontro marcado' : 'encontros marcados') + '</span></a>' +
         '</div>' +
-        '<div class="tool-grid">' +
-          cartao('#/certificados', 'certificados-emitido', 'Certificados', 'Procurar, abrir, baixar, enviar e pedir correção.', true) +
-          cartao('#/formacao', 'presenca', 'Quem está em formação', 'Presenças dos servidores nos eventos, para o ponto.') +
+        '<p class="af-titulo-secao">Certificados</p><div class="tool-grid">' +
+          cartao('#/certificados', 'certificados-emitido', 'Consultar certificados', 'Da sua escola ou de qualquer servidor, pelo nome.', true) +
+          cartao('#/pedidos', 'comunicado', 'Pedidos de correção', 'Certificado errado ou que não saiu. Acompanhe a resposta.') +
+          cartao('#/relatorio-escola', 'relatorios', 'Relatório da escola', 'A lista da escola ao lado do certificado. Imprime em PDF.') +
+        '</div>' +
+        '<p class="af-titulo-secao">Formação e equipe</p><div class="tool-grid">' +
+          cartao('#/formacao', 'presenca', 'Quem está em formação', 'Presenças nos eventos, para o ponto.') +
           cartao('#/escola', 'area-formador-05', FES().nome, 'Encontros na escola, presença e relatório.') +
           cartao('#/quadro', 'area-formador-04', 'Nosso quadro', 'Servidores da escola, foto e crachá.') +
-          cartao('#/calendario', 'calendario', 'Calendário e horário', 'O calendário da rede e o horário da escola.') +
         '</div>' +
         (semRel.length || respondidos.length ? painel('Precisa de você', 'Para resolver',
-          respondidos.map((m) => '<div class="af-pedido"><p>Seu pedido de correção para <b>' + esc(m.pessoa) + '</b> foi respondido: <b>' + esc(m.situacao) + '</b>.</p>' + acoes(link('#/pedidos', 'Ver a resposta')) + '</div>').join('') +
+          respondidos.map((m) => '<div class="af-pedido"><p>Seu pedido de correção para <b>' + esc(m.pessoa) + '</b> foi <b>respondido</b>.</p>' + acoes(link('#/pedidos', 'Ver a resposta')) + '</div>').join('') +
           semRel.map((e) => '<div class="af-pedido"><p>Falta o <b>relatório</b> do encontro "' + esc(e.titulo) + '" (' + AF.dataBR(e.data) + ').</p>' + acoes(link('#/relatorio/' + e.id, 'Fazer o relatório')) + '</div>').join(''),
           (semRel.length + respondidos.length) + ((semRel.length + respondidos.length) > 1 ? ' itens' : ' item')) : '')
     };
   };
 
-  /* ========== CERTIFICADOS ========== */
-  AF.estado.busca = '';
-  const todos = () => D.pessoas.map((p) => ({ ...p, escola: D.escola, daqui: true })).concat(D.rede.map((r) => ({ ...r, daqui: false })));
-  AF.TELAS.certificados = () => {
-    const termo = AF.estado.busca.trim().toLowerCase();
-    const achados = termo.length >= 3 ? todos().filter((p) => p.nome.toLowerCase().includes(termo)) : [];
-    return {
-      titulo: 'Certificados', lugar: 'certificados', caminho: [['Certificados']],
-      html: guia('certificados-emitido', 'Procure o servidor <b>pelo nome</b>. Dá para ver os certificados de qualquer servidor da rede. O CPF nunca aparece.') +
-        '<section class="panel"><label class="af-busca"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg>' +
-        '<span class="sr-only">Nome do servidor</span><input id="busca" data-busca-cert type="search" placeholder="Digite pelo menos 3 letras do nome" value="' + esc(AF.estado.busca) + '" autocomplete="off"></label></section>' +
-        (termo.length >= 3
-          ? painel('Resultado', 'Servidores encontrados', lista(achados.map((p) => linha('#/servidor/' + p.id, iniciais(p.nome), p.nome, esc(p.cargo) + ' · ' + esc(p.escola),
-              p.daqui ? pill('pill-info', 'Desta escola') : '')), guia('sem-resultados', 'Não achei ninguém com esse nome. Confira a escrita.')), String(achados.length))
-          : painel(D.escola, 'Servidores desta escola', lista(D.pessoas.map((p) => linha('#/servidor/' + p.id, iniciais(p.nome), p.nome, esc(p.cargo), (D.certificados[p.id] || []).length ? pill('pill-ok', (D.certificados[p.id] || []).length + ' certificado(s)') : pill('pill-muted', 'Nenhum certificado'))))) ) +
-        acoes(link('#/pedidos', 'Meus pedidos de correção', 'button-ghost'))
-    };
-  };
-  AF.TELAS.servidor = (partes) => {
-    const p = todos().find((x) => x.id === partes[1]);
-    if (!p) return { titulo: 'Servidor', lugar: 'certificados', caminho: [['Certificados', '#/certificados'], ['Servidor']], html: guia('404', 'Não achei esse servidor.') };
-    const certs = D.certificados[p.id] || [];
-    return {
-      titulo: p.nome.split(' ')[0], lugar: 'certificados', caminho: [['Certificados', '#/certificados'], [p.nome]],
-      html: '<section class="panel"><div class="af-pessoa-topo"><span class="af-ini grande">' + esc(iniciais(p.nome)) + '</span><div><h2>' + esc(p.nome) + '</h2><p>' + esc(p.cargo) + ' · ' + esc(p.escola) + '</p></div></div></section>' +
-        painel('Certificados', 'Certificados', certs.length ? certs.map((c) =>
-          '<div class="af-cert"><div class="af-cert-topo">' + pill('pill-ok', 'Emitido') + '<span class="af-quando">' + esc(c.data) + '</span></div>' +
-          '<p><b>' + esc(c.evento) + '</b><br>' + esc(c.horas) + '</p>' +
-          acoes(botao('teste', 'Abrir', 'button-ghost', ' data-t="abrir"'), botao('teste', 'Baixar', 'button-ghost', ' data-t="baixar"'),
-            botao('teste', 'Enviar por e-mail', 'button-ghost', ' data-t="email"'), link('#/correcao/' + p.id + '/' + c.id, 'Pedir correção')) + '</div>').join('')
-          : guia('certificados-emitido', esc(p.nome.split(' ')[0]) + ' ainda não tem certificado. Sem presença registrada, não há certificado.'), String(certs.length))
-    };
-  };
-
-  /* Pedir correção: vai para quem fez a formação */
-  AF.estado.correcao = null;
-  const MOTIVOS = ['Horas erradas', 'Nome errado', 'Falta um encontro ou evento', 'Outro motivo'];
-  AF.TELAS.correcao = (partes) => {
-    const p = todos().find((x) => x.id === partes[1]); const c = p && (D.certificados[p.id] || []).find((x) => x.id === partes[2]);
-    if (!c) return { titulo: 'Pedir correção', lugar: 'certificados', caminho: [['Certificados', '#/certificados'], ['Pedir correção']], html: guia('404', 'Não achei esse certificado.') };
-    const C = AF.estado.correcao && AF.estado.correcao.c === c.id ? AF.estado.correcao : (AF.estado.correcao = { c: c.id, motivo: '' });
-    return {
-      titulo: 'Pedir correção', lugar: 'certificados', caminho: [['Certificados', '#/certificados'], [p.nome, '#/servidor/' + p.id], ['Pedir correção']],
-      html: guia('atencao', 'O pedido vai direto para <b>' + esc(c.responsavel) + '</b>, que fez esta formação. Você acompanha a resposta em <b>Meus pedidos</b>.') +
-        '<section class="panel"><p class="kicker">Certificado</p><h2 class="af-h2">' + esc(c.evento) + '</h2><p class="af-quando">' + esc(p.nome) + ' · ' + esc(c.horas) + ' · ' + esc(c.data) + '</p></section>' +
-        '<p class="af-rotulo">O que está errado?</p><div class="af-opcoes">' + MOTIVOS.map((m) => '<button type="button" class="af-opcao' + (C.motivo === m ? ' escolhida' : '') + '" data-acao="motivo" data-v="' + esc(m) + '"><b>' + esc(m) + '</b></button>').join('') + '</div>' +
-        (C.motivo ? '<section class="panel af-form">' + campo('Explique em poucas palavras', '<textarea id="cDetalhe" rows="4" placeholder="Ex.: ela participou do dia todo, 8 horas, e o certificado saiu com 4."></textarea>') +
-          acoes(botao('enviarCorrecao', 'Enviar o pedido'), link('#/servidor/' + p.id, 'Cancelar', 'button-ghost')) + '</section>' : '')
-    };
-  };
-  AF.ACOES.motivo = (el) => { AF.estado.correcao.motivo = el.dataset.v; AF.desenhar(true); const t = document.getElementById('cDetalhe'); if (t) t.focus(); };
-  AF.ACOES.enviarCorrecao = () => {
-    const [, , pid, cid] = location.hash.split('/'); const p = todos().find((x) => x.id === pid); const c = D.certificados[pid].find((x) => x.id === cid);
-    const det = document.getElementById('cDetalhe').value.trim();
-    if (!det) { AF.aviso('Explique o que está errado.'); return; }
-    const d = new Date();
-    D.pedidos.unshift({ id: AF.novoId('m'), pessoa: p.nome, certificado: c.evento, motivo: AF.estado.correcao.motivo, detalhe: det, para: c.responsavel,
-      data: String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0') + '/' + d.getFullYear(), situacao: 'Aguardando', visto: true });
-    AF.registrar('pediu correção do certificado de ' + p.nome);
-    AF.estado.correcao = null; AF.aviso('Pedido enviado para ' + c.responsavel + '.'); location.hash = '#/pedidos';
-  };
-  AF.TELAS.pedidos = () => {
-    D.pedidos.forEach((m) => { m.visto = true; });
-    return {
-      titulo: 'Meus pedidos', lugar: 'pedidos', caminho: [['Meus pedidos']],
-      html: guia('comunicado', 'Os pedidos de correção que a escola fez e a resposta de cada um.') +
-        painel('Correções', 'Pedidos da escola', lista(D.pedidos.map((m) => '<div class="af-linha"><span><span class="af-nome">' + esc(m.pessoa) + ' — ' + esc(m.certificado) + '</span>' +
-          '<span class="af-sub">' + esc(m.motivo) + ' · para ' + esc(m.para) + ' · ' + esc(m.data) + '</span>' +
-          (m.resposta ? '<span class="af-sub">Resposta: ' + esc(m.resposta) + '</span>' : '') +
-          pill(m.situacao === 'Aguardando' ? 'pill-waiting' : (m.situacao === 'Corrigido' ? 'pill-ok' : 'pill-muted'), m.situacao) + '</span></div>'), guia('sem-resultados', 'Nenhum pedido ainda.'))) +
-        acoes(link('#/certificados', 'Procurar certificados', 'button-ghost'))
-    };
-  };
+  /* Certificados: ver telas-certificados.js */
 
   /* ========== QUEM ESTÁ EM FORMAÇÃO (presenças para acompanhamento e ponto) ========== */
   AF.estado.mes = '';

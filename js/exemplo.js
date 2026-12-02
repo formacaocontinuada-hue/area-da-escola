@@ -41,22 +41,47 @@ window.EXEMPLO = {
     { id: 'r2', nome: 'Carlos Henrique Dias', cargo: 'Professor', escola: 'EM Rio Claro' }
   ],
 
-  // Certificados (responsável = quem recebe o pedido de correção)
-  certificados: {
-    p1: [
-      { id: 'c1', evento: 'Formação em Serviço — Etapa I', horas: '52 horas', data: '01/12/2026', responsavel: 'Grupo Educação Infantil I' },
-      { id: 'c2', evento: 'VIII Seminário de Educação Infantil', horas: '8 horas', data: '25/11/2026', responsavel: 'Grupo Educação Infantil I' },
-      { id: 'c3', evento: 'Formação na Escola', horas: '40 horas', data: '28/11/2026', responsavel: 'Administrador do Portal' }
+  // Tipos de formação (vêm das regras do ano; os nomes mudam de um ano para outro)
+  formacoes: [
+    { id: 'rede', nome: 'Formação em Rede' },
+    { id: 'centro', nome: 'Formação na Escola' },
+    { id: 'programa', nome: 'Programas (Alfabetiza MT, ProLEEI)' },
+    { id: 'palestra', nome: 'Palestras e Seminários' }
+  ],
+
+  // Certificados. responsavel = quem recebe o pedido de correção
+  certificados: [
+    { id: 'c1', p: 'p1', ano: 2026, formacao: 'rede', evento: 'Formação em Rede — Etapa 1', horas: 52, data: '01/12/2026', situacao: 'Ativo', responsavel: 'Grupo Educação Infantil I' },
+    { id: 'c2', p: 'p1', ano: 2026, formacao: 'palestra', evento: 'VIII Seminário de Educação Infantil', horas: 8, data: '25/11/2026', situacao: 'Ativo', responsavel: 'Grupo Educação Infantil I' },
+    { id: 'c3', p: 'p1', ano: 2026, formacao: 'centro', evento: 'Etapa 2 — Formação no Centro de Ensino', horas: 8, data: '28/11/2026', situacao: 'Ativo', responsavel: 'Administrador do Portal' },
+    { id: 'c4', p: 'p2', ano: 2026, formacao: 'rede', evento: 'Formação em Rede — Etapa 1', horas: 48, data: '01/12/2026', situacao: 'Ativo', responsavel: 'Grupo Educação Infantil I' },
+    { id: 'c5', p: 'p4', ano: 2026, formacao: 'rede', evento: 'Formação em Rede — Etapa 1', horas: 36, data: '01/12/2026', situacao: 'Ativo', responsavel: 'Grupo Educação Infantil I' },
+    { id: 'c6', p: 'p5', ano: 2026, formacao: 'centro', evento: 'Etapa 2 — Formação no Centro de Ensino', horas: 4, data: '20/11/2026', situacao: 'Substituído', responsavel: 'Administrador do Portal' },
+    { id: 'c6b', p: 'p5', ano: 2026, formacao: 'centro', evento: 'Etapa 2 — Formação no Centro de Ensino', horas: 8, data: '28/11/2026', situacao: 'Ativo', responsavel: 'Administrador do Portal' },
+    { id: 'c9', p: 'p4', ano: 2026, formacao: 'programa', evento: 'ProLEEI — Leitura e Escrita na Educação Infantil', horas: 126, data: '30/11/2026', situacao: 'Ativo', responsavel: 'Grupo Educação Infantil I' },
+    { id: 'c10', p: 'p1', ano: 2025, formacao: 'rede', evento: 'Formação em Rede — Etapa 1', horas: 40, data: '05/12/2025', situacao: 'Ativo', responsavel: 'Grupo Educação Infantil I' },
+    { id: 'c7', p: 'r1', ano: 2026, formacao: 'palestra', evento: 'Semana Pedagógica 2026', horas: 20, data: '10/02/2026', situacao: 'Ativo', responsavel: 'Grupo Anos Iniciais I' },
+    { id: 'c8', p: 'r2', ano: 2026, formacao: 'rede', evento: 'Formação em Rede — Etapa 1', horas: 44, data: '01/12/2026', situacao: 'Ativo', responsavel: 'Grupo Anos Finais' }
+  ],
+
+  // Eventos com certificado (página "Participei e não recebi")
+  eventosCert: {
+    atualizado: '19/11/2026',
+    gerados: [
+      { formacao: 'rede', nome: 'Formação em Rede — Etapa 1', info: '2026 · os 4 encontros e os eventos que entram neles. A carga é a soma do que a pessoa participou.', responsavel: 'Ilha de cada etapa' },
+      { formacao: 'centro', nome: 'Etapa 2 — Formação no Centro de Ensino', info: '2026 · 10 h · feita na própria escola.', responsavel: 'Administrador do Portal' },
+      { formacao: 'programa', nome: 'Alfabetiza MT — 1º e 2º ano', info: '2026 · 100 h', responsavel: 'Grupo Anos Iniciais I' },
+      { formacao: 'programa', nome: 'ProLEEI — Leitura e Escrita na Educação Infantil', info: '2026 · 126 h', responsavel: 'Grupo Educação Infantil I' },
+      { formacao: 'palestra', nome: 'SITAVE — 3ª edição', info: '27/10/2026 · 3 h', responsavel: 'Avaliação' },
+      { formacao: 'palestra', nome: 'Palestra Agosto Lilás', info: '20/08/2026', responsavel: 'Educação Especial' }
     ],
-    p2: [{ id: 'c4', evento: 'Formação em Serviço — Etapa I', horas: '48 horas', data: '01/12/2026', responsavel: 'Grupo Educação Infantil I' }],
-    p4: [{ id: 'c5', evento: 'Formação em Serviço — Etapa I', horas: '36 horas', data: '01/12/2026', responsavel: 'Grupo Educação Infantil I' }],
-    p5: [{ id: 'c6', evento: 'Formação na Escola', horas: '40 horas', data: '28/11/2026', responsavel: 'Administrador do Portal' }],
-    r1: [{ id: 'c7', evento: 'Semana Pedagógica 2026', horas: '20 horas', data: '10/02/2026', responsavel: 'Grupo Anos Iniciais I' }],
-    r2: [{ id: 'c8', evento: 'Formação em Serviço — Etapa I', horas: '44 horas', data: '01/12/2026', responsavel: 'Grupo Anos Finais' }]
+    semProprio: ['Semana Pedagógica (janeiro)', 'Capacitação PAE (19/02)', 'Sistematização Curricular (11/03)', 'Mais Infância — Berçário e Maternal (21/10)', 'Encontro de diretores (29/10)'],
+    andamento: [{ nome: 'Palestra Setembro Amarelo', quando: '11/09' }, { nome: 'Seminário de Educação Infantil 2026', quando: 'agosto' }]
   },
 
   pedidos: [
-    { id: 'm1', pessoa: 'Teresa Andrade', certificado: 'Formação na Escola', motivo: 'Horas erradas', para: 'Administrador do Portal', data: '20/11/2026', situacao: 'Corrigido', resposta: 'Certificado refeito com 40 horas.' }
+    { id: 'm1', tipo: 'corrigir', pessoa: 'Teresa Andrade', certificado: 'Etapa 2 — Formação no Centro de Ensino', motivo: 'Horas erradas', para: 'Administrador do Portal', data: '20/11/2026', situacao: 'Respondido', resposta: 'Certificado refeito com 8 horas.' },
+    { id: 'm2', tipo: 'naoRecebi', pessoa: 'Daniel Costa', certificado: 'Palestra Agosto Lilás', motivo: 'Estava no evento e o certificado não saiu', para: 'Educação Especial', data: '28/11/2026', situacao: 'Em andamento', resposta: '' }
   ],
 
   // Presenças dos servidores desta escola nos eventos formativos da rede (para acompanhar e justificar o ponto)
