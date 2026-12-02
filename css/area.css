@@ -268,20 +268,6 @@ a.af-opcao { text-decoration: none; }
   .main { padding: 0 !important; } .panel { box-shadow: none !important; break-inside: avoid; }
 }
 
-/* Certificado numa linha só (igual em todas as áreas) */
-.af-certl { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 16px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line); }
-.af-certl:last-child { border-bottom: 0; }
-.af-certl-info { display: grid; gap: 2px; min-width: 0; }
-.af-certl-nome { font-weight: 800; color: var(--navy); text-decoration: none; }
-a.af-certl-nome:hover, a.af-certl-nome:focus-visible { color: var(--blue); }
-.af-certl-evento { font-weight: 700; color: var(--text); font-size: 0.95rem; line-height: 1.3; }
-.af-certl-det { font-size: 0.84rem; color: var(--muted); }
-.af-certl-det .pill { margin-right: 4px; vertical-align: 1px; }
-.af-certl-acoes { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
-.af-mini { display: inline-flex; align-items: center; min-height: 34px; padding: 0 10px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--surface); color: var(--navy); font: 700 0.82rem var(--font); text-decoration: none; cursor: pointer; }
-.af-mini:hover { border-color: var(--blue); }
-.af-mini.forte { background: var(--navy); border-color: var(--navy); color: #fff; }
-@media (max-width: 600px) { .af-certl { grid-template-columns: 1fr; } .af-certl-acoes { justify-content: flex-start; } }
 .af-filtros summary { cursor: pointer; padding: 6px 0; color: var(--muted); font-size: 0.9rem; }
 .af-filtros summary b { color: var(--navy); }
 .af-filtros[open] summary { margin-bottom: 10px; }
@@ -290,4 +276,59 @@ a.af-certl-nome:hover, a.af-certl-nome:focus-visible { color: var(--blue); }
   .af-numeros { gap: 6px; }
   .af-numeros a, .af-numeros > span { padding: 8px 10px; font-size: 0.74rem; line-height: 1.25; }
   .af-numeros b { font-size: 1.35rem; }
+}
+
+/* Certificados no formato da Central de Certificados */
+.af-cl-lista { display: grid; }
+.af-cl { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 12px 4px; border-bottom: 1px solid rgba(190, 211, 236, 0.7); }
+.af-cl:last-child { border-bottom: 0; }
+.af-cl:has(input:checked) { background: #f1f7ff; border-radius: 10px; }
+.af-cl-pick input { width: 20px; height: 20px; margin: 0; accent-color: #0b376b; cursor: pointer; }
+.af-cl-info { min-width: 0; }
+.af-cl-info h4 { margin: 0; font-size: 1rem; line-height: 1.35; color: #0b376b; overflow-wrap: anywhere; }
+.af-cl-meta { margin: 2px 0 0; font-size: 0.88rem; color: #58708d; }
+.af-cl-selo { display: inline-block; padding: 1px 8px; border-radius: 999px; background: #fdecea; color: #b42318; font-size: 0.75rem; font-weight: 700; vertical-align: middle; }
+.af-cl-acoes { display: flex; gap: 6px; }
+.af-cl-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 36px; padding: 0 12px; border: 1px solid var(--line-strong); border-radius: 10px; background: var(--surface); color: var(--navy); font: 700 0.85rem var(--font); text-decoration: none; cursor: pointer; }
+.af-cl-btn:hover { border-color: var(--blue); }
+.af-cl-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.af-pc-cabeca { display: flex; justify-content: space-between; align-items: end; gap: 10px; flex-wrap: wrap; margin-top: 4px; }
+.af-pc-cabeca h2 { margin: 0; color: var(--navy); font-size: 1.2rem; }
+.af-pc-cabeca > span { font-size: 0.86rem; color: var(--muted); }
+.af-pc { min-width: 0; overflow: hidden; border: 1px solid #0b376b; border-radius: 10px; background: #fff; box-shadow: 0 10px 24px rgba(8, 35, 73, 0.06); }
+.af-pc + .af-pc { margin-top: -4px; }
+.af-pc-topo { display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 14px 16px; background: #0b376b; }
+.af-pc-toggle { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 0; margin: 0; padding: 4px 0; border: 0; background: none; text-align: left; font: inherit; color: #fff; cursor: pointer; }
+.af-pc-toggle:focus-visible { outline: 3px solid #f2c94c; outline-offset: 4px; border-radius: 8px; }
+.af-pc-textos { display: grid; gap: 4px; min-width: 0; }
+.af-pc-nome { font-size: 1.1rem; font-weight: 700; line-height: 1.3; color: #fff; }
+.af-pc-resumo { font-size: 0.9rem; font-weight: 600; color: #d5e5f5; }
+.af-pc-seta { flex: none; width: 30px; height: 30px; border-radius: 50%; background: rgba(255, 255, 255, 0.14); position: relative; transition: transform 0.2s ease; }
+.af-pc-seta::before { content: ""; position: absolute; left: 11px; top: 9px; width: 8px; height: 8px; border-right: 2px solid #fff; border-bottom: 2px solid #fff; transform: rotate(-45deg); }
+.af-pc.aberto .af-pc-seta { transform: rotate(90deg); }
+.af-pc-acoes { display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-end; }
+.af-pc-btn { display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; border: 1px solid rgba(255, 255, 255, 0.7); border-radius: 10px; background: transparent; color: #fff; font: 700 0.88rem var(--font); text-decoration: none; cursor: pointer; }
+.af-pc-btn:hover { background: rgba(255, 255, 255, 0.12); }
+.af-pc-btn.forte { background: #fff; border-color: #fff; color: #0b376b; }
+.af-pc-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+.af-pc-lista { display: grid; padding: 4px 14px; }
+.af-pc-lista[hidden] { display: none !important; }
+@media (prefers-reduced-motion: reduce) { .af-pc-seta { transition: none; } }
+@media (max-width: 720px) {
+  .af-cl { grid-template-columns: 28px minmax(0, 1fr); row-gap: 8px; align-items: start; }
+  .af-cl-pick { padding-top: 2px; }
+  .af-cl-acoes { grid-column: 2; }
+  .af-cl-btn { flex: 1; }
+  .af-pc-topo { flex-direction: column; align-items: stretch; gap: 10px; }
+  .af-pc-acoes { flex-direction: column; }
+  .af-pc-btn { justify-content: center; }
+}
+.af-cl.sem-caixa { grid-template-columns: minmax(0, 1fr) auto; }
+a.af-nome { text-decoration: none; }
+a.af-nome:hover, a.af-nome:focus-visible { text-decoration: underline; }
+@media (max-width: 720px) {
+  .af-cl.sem-caixa { grid-template-columns: 1fr; }
+  .af-cl.sem-caixa .af-cl-acoes { grid-column: 1; }
+  .af-cl-acoes { flex-wrap: nowrap; }
+  .af-cl-btn { min-width: 0; padding: 0 6px; font-size: 0.82rem; }
 }

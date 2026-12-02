@@ -58,17 +58,24 @@ window.AF = (function () {
   const campo = (rotulo, input, ajuda) => '<label class="field"><span>' + esc(rotulo) + '</span>' + input + (ajuda ? '<small class="af-dica">' + ajuda + '</small>' : '') + '</label>';
   const barra = (feito, total) => '<span class="af-barra" role="img" aria-label="' + feito + ' de ' + total + '"><span style="width:' + (total ? Math.min(100, Math.round(100 * feito / total)) : 0) + '%"></span></span>';
 
-  /* Um certificado numa linha só (igual em todas as áreas):
-     nome (opcional) · evento · detalhes + selo, e botões pequenos ao lado */
+  /* Certificados no mesmo formato da Central de Certificados:
+     - certLinha: uma linha por certificado (caixinha, nome do evento, detalhes curtos e ações compactas)
+     - pessoaCert: cartão azul da pessoa, que abre e fecha a lista dela */
   function certLinha(o) {
-    const b = (acao, txt, extra, forte) => '<button class="af-mini' + (forte ? ' forte' : '') + '" type="button" data-acao="' + acao + '"' + (extra || '') + '>' + esc(txt) + '</button>';
-    const botoes = (o.botoes || []).map((x) => x.href ? '<a class="af-mini' + (x.forte ? ' forte' : '') + '" href="' + x.href + '">' + esc(x.txt) + '</a>' : b(x.acao, x.txt, x.extra, x.forte)).join('');
-    return '<div class="af-certl"><div class="af-certl-info">' +
-      (o.nome ? (o.href ? '<a class="af-certl-nome" href="' + o.href + '">' + esc(o.nome) + '</a>' : '<span class="af-certl-nome">' + esc(o.nome) + '</span>') : '') +
-      '<span class="af-certl-evento">' + esc(o.evento) + '</span>' +
-      '<span class="af-certl-det">' + (o.selo ? '<span class="pill ' + o.selo[0] + '">' + esc(o.selo[1]) + '</span> ' : '') + esc(o.det) + '</span>' +
-      (o.nota ? '<span class="af-certl-det">' + esc(o.nota) + '</span>' : '') +
-      '</div>' + (botoes ? '<div class="af-certl-acoes">' + botoes + '</div>' : '') + '</div>';
+    const b = (x) => x.href ? '<a class="af-cl-btn" href="' + x.href + '">' + esc(x.txt) + '</a>'
+      : '<button class="af-cl-btn" type="button" data-acao="' + x.acao + '"' + (x.extra || '') + (x.desligado ? ' disabled' : '') + '>' + esc(x.txt) + '</button>';
+    return '<article class="af-cl' + (o.escolher || o.caixa ? '' : ' sem-caixa') + '">' +
+      (o.escolher ? '<div class="af-cl-pick"><input type="checkbox" data-escolher-cert="' + esc(o.escolher) + '" aria-label="Selecionar para envio por e-mail: ' + esc(o.titulo) + '"></div>' : (o.caixa ? '<div class="af-cl-pick"></div>' : '')) +
+      '<div class="af-cl-info"><h4>' + esc(o.titulo) + (o.selo ? ' <span class="af-cl-selo">' + esc(o.selo) + '</span>' : '') + '</h4>' +
+      (o.meta ? '<p class="af-cl-meta">' + esc(o.meta) + '</p>' : '') + '</div>' +
+      '<div class="af-cl-acoes">' + (o.botoes || []).map(b).join('') + '</div></article>';
+  }
+  function pessoaCert(o) {
+    return '<article class="af-pc' + (o.aberto ? ' aberto' : '') + '"><div class="af-pc-topo">' +
+      '<button class="af-pc-toggle" type="button" data-acao="abrirPessoaCert" data-id="' + esc(o.id) + '" aria-expanded="' + !!o.aberto + '">' +
+        '<span class="af-pc-seta" aria-hidden="true"></span><span class="af-pc-textos"><span class="af-pc-nome">' + esc(o.nome) + '</span><span class="af-pc-resumo">' + esc(o.resumo) + '</span></span></button>' +
+      (o.acoes ? '<div class="af-pc-acoes">' + o.acoes + '</div>' : '') + '</div>' +
+      '<div class="af-pc-lista"' + (o.aberto ? '' : ' hidden') + '>' + o.linhas + '</div></article>';
   }
 
   /* Aviso rápido */
@@ -109,7 +116,7 @@ window.AF = (function () {
 
   return {
     PORTAL, D, esc, iniciais, mascote, dataBR, hoje, agora, novoId, guia, cartao, painel, linha, lista, pill, botao, link, acoes, campo, barra,
-    certLinha, aviso, copiar, ler, gravar, pessoa, turma, encontro, evento, formadorPorId, registrar, estaNa, turmasDe,
+    certLinha, pessoaCert, aviso, copiar, ler, gravar, pessoa, turma, encontro, evento, formadorPorId, registrar, estaNa, turmasDe,
     TELAS: {}, ACOES: {}, MUDANCAS: {}, estado: {}, usuario: null, desenhar: () => {}
   };
 })();

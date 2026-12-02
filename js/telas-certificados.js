@@ -13,16 +13,40 @@
   const anos = () => [...new Set(D.certificados.map((c) => c.ano))].sort().reverse();
   const hojeBR = () => { const d = new Date(); return String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0') + '/' + d.getFullYear(); };
 
-  function cartaoCert(c, comNome) {
-    const p = pessoaQualquer(c.p); const ativo = c.situacao === 'Ativo';
+  // Uma linha por certificado, igual à Central
+  function linhaCert(c) {
+    const ativo = c.situacao === 'Ativo';
     return AF.certLinha({
-      nome: comNome ? p.nome : '', href: '#/servidor/' + p.id, evento: c.evento,
-      det: NOME_FORM(c.formacao) + ' · ' + c.horas + ' h · ' + c.data, selo: [corSit(c.situacao), c.situacao],
-      nota: ativo ? '' : (c.situacao === 'Substituído' ? 'Trocado por um novo: use o certificado ativo.' : 'Certificado cancelado.'),
-      botoes: ativo ? [{ acao: 'teste', txt: 'Abrir', extra: ' data-t="abrir"' }, { acao: 'teste', txt: 'Baixar', extra: ' data-t="baixar"' },
-        { acao: 'teste', txt: 'E-mail', extra: ' data-t="email"' }, { href: '#/corrigir/' + c.id, txt: 'Corrigir', forte: true }] : []
+      titulo: c.evento, selo: ativo ? '' : c.situacao, escolher: ativo ? c.id : '', caixa: true,
+      meta: NOME_FORM(c.formacao) + ' · ' + c.data + ' · ' + c.horas + ' horas',
+      botoes: [{ acao: 'teste', txt: 'Ver', extra: ' data-t="abrir"', desligado: !ativo }, { acao: 'teste', txt: 'Baixar', extra: ' data-t="baixar"', desligado: !ativo },
+        { acao: 'teste', txt: 'Enviar', extra: ' data-t="email"', desligado: !ativo }, ativo ? { href: '#/corrigir/' + c.id, txt: 'Corrigir' } : { acao: 'teste', txt: 'Corrigir', desligado: true }]
     });
   }
+  // Cartão azul da pessoa (abre e fecha), igual à Central
+  AF.estado.abertos = AF.estado.abertos || {};
+  function cartaoPessoa(pid, certs, aberto, ano) {
+    const p = pessoaQualquer(pid);
+    const temAtivo = certs.some((c) => c.situacao === 'Ativo');
+    return AF.pessoaCert({
+      id: pid, nome: p.nome, aberto,
+      resumo: p.cargo + ' · ' + certs.length + (certs.length === 1 ? ' certificado' : ' certificados') + (ano ? ' em ' + ano : '') + ' · ' + p.escola,
+      acoes: '<a class="af-pc-btn" href="#/servidor/' + p.id + '">Relatório anual</a>' +
+        '<button class="af-pc-btn forte" type="button" data-acao="teste" data-t="email"' + (temAtivo ? '' : ' disabled') + '>✉ Enviar por e-mail</button>',
+      linhas: certs.map(linhaCert).join('')
+    });
+  }
+  function agrupar(certs, abrirTodos, ano) {
+    const ordem = []; const por = {};
+    certs.forEach((c) => { if (!por[c.p]) { por[c.p] = []; ordem.push(c.p); } por[c.p].push(c); });
+    ordem.sort((a, b) => pessoaQualquer(a).nome.localeCompare(pessoaQualquer(b).nome));
+    return ordem.map((pid) => cartaoPessoa(pid, por[pid], abrirTodos || !!AF.estado.abertos[pid], ano)).join('');
+  }
+  AF.ACOES.abrirPessoaCert = (el) => {
+    const card = el.closest('.af-pc'); const aberto = !card.classList.contains('aberto');
+    card.classList.toggle('aberto', aberto); el.setAttribute('aria-expanded', aberto);
+    card.querySelector('.af-pc-lista').hidden = !aberto; AF.estado.abertos[el.dataset.id] = aberto;
+  };
 
   /* ===== CONSULTAR CERTIFICADOS ===== */
   AF.estado.cert = { termo: '', ano: anos()[0], formacao: '', situacao: 'Ativo' };
@@ -51,9 +75,9 @@
             campo('Situação', sel('fSit', [['Ativo', 'Ativo'], ['Substituído', 'Substituído'], ['Cancelado', 'Cancelado']], F.situacao, 'Todas')) + '</div>' +
           acoes(botao('limparCert', 'Limpar os filtros', 'button-ghost')) + '</details>' +
         '</section>' +
-        painel(termo.length >= 3 ? 'Resultado da pesquisa' : D.escola, termo.length >= 3 ? 'Certificados encontrados' : 'Certificados da escola',
-          achados.length ? achados.map((c) => cartaoCert(c, true)).join('')
-            : guia('sem-resultados', 'Nenhum certificado encontrado. Confira o nome ou mude os filtros.'), achados.length + (achados.length === 1 ? ' certificado' : ' certificados')) +
+        '<div class="af-pc-cabeca"><div><p class="kicker">' + esc(termo.length >= 3 ? 'Resultado da pesquisa' : D.escola) + '</p><h2>' + (termo.length >= 3 ? 'Certificados encontrados' : 'Certificados da escola') + '</h2></div>' +
+          '<span>' + achados.length + (achados.length === 1 ? ' certificado' : ' certificados') + ' · toque no nome para abrir</span></div>' +
+        (achados.length ? agrupar(achados, termo.length >= 3, F.ano) : guia('sem-resultados', 'Nenhum certificado encontrado. Confira o nome ou mude os filtros.')) +
         '<p class="af-quando">A pessoa participou e não aparece? Veja os <a href="#/eventos">eventos com certificado</a> e o que fazer.</p>'
     };
   };
@@ -70,8 +94,8 @@
     const certs = D.certificados.filter((c) => c.p === p.id).sort((a, b) => b.ano - a.ano);
     return {
       titulo: p.nome.split(' ')[0], lugar: 'certificados', caminho: [['Consultar certificados', '#/certificados'], [p.nome]],
-      html: '<section class="panel"><div class="af-pessoa-topo"><span class="af-ini grande">' + esc(iniciais(p.nome)) + '</span><div><h2>' + esc(p.nome) + '</h2><p>' + esc(p.cargo) + ' · ' + esc(p.escola) + '</p></div></div></section>' +
-        (anos().map((a) => { const doAno = certs.filter((c) => c.ano === a); return doAno.length ? painel(String(a), 'Certificados de ' + a, doAno.map((c) => cartaoCert(c, false)).join(''), String(doAno.length)) : ''; }).join('') ||
+      html: guia('certificados-emitido', 'Todos os certificados de <b>' + esc(p.nome) + '</b>, ano por ano.') +
+        (anos().map((a) => { const doAno = certs.filter((c) => c.ano === a); return doAno.length ? '<p class="af-titulo-secao">Certificados de ' + a + '</p>' + cartaoPessoa(p.id, doAno, true, a) : ''; }).join('') ||
           guia('certificados-emitido', 'Nenhum certificado ainda. Sem presença registrada, não há certificado. <a href="#/eventos">Veja os eventos com certificado</a>.'))
     };
   };
