@@ -257,12 +257,5 @@
   });
 
   /* ========== FUNÇÕES ADICIONAIS ========== */
-  AF.TELAS.funcoes = () => ({
-    titulo: 'Funções adicionais', lugar: 'funcoes', caminho: [['Funções adicionais']],
-    html: guia('parabens', 'Ferramentas extras para a escola.') +
-      '<div class="tool-grid">' +
-        '<a class="tool-card" href="https://formacaocontinuada-hue.github.io/tangara-sorteia/" target="_blank" rel="noopener"><img class="tool-card-icon" src="' + mascote('parabens') + '" alt="" width="88" height="88"><strong>Tangará Sorteia</strong><small>Bingo e sorteios para os eventos da escola.</small></a>' +
-        '<a class="tool-card" href="https://formacaocontinuada-hue.github.io/calculadora-etapa1/" target="_blank" rel="noopener"><img class="tool-card-icon" src="' + mascote('pensando') + '" alt="" width="88" height="88"><strong>Calculadora da Formação</strong><small>O professor vê quanto já tem de formação.</small></a>' +
-      '</div>'
-  });
+  AF.AREA = 'escola'; // Funções adicionais: tela em funcoes.js, igual à do Formador
 })(window.AF);
