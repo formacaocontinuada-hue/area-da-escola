@@ -31,7 +31,7 @@
     return AF.pessoaCert({
       id: pid, nome: p.nome, aberto,
       resumo: p.cargo + ' · ' + certs.length + (certs.length === 1 ? ' certificado' : ' certificados') + (ano ? ' em ' + ano : '') + ' · ' + p.escola,
-      acoes: '<a class="af-pc-btn" href="#/servidor/' + p.id + '">Relatório anual</a>' +
+      acoes: '<button class="af-pc-btn" type="button" data-acao="relatorioAnual" data-id="' + p.id + '" data-ano="' + esc(ano || anos()[0]) + '">Relatório anual ' + esc(ano || anos()[0]) + '</button>' +
         '<button class="af-pc-btn forte" type="button" data-acao="teste" data-t="email"' + (temAtivo ? '' : ' disabled') + '>✉ Enviar por e-mail</button>',
       linhas: certs.map(linhaCert).join('')
     });
@@ -42,6 +42,57 @@
     ordem.sort((a, b) => pessoaQualquer(a).nome.localeCompare(pessoaQualquer(b).nome));
     return ordem.map((pid) => cartaoPessoa(pid, por[pid], abrirTodos || !!AF.estado.abertos[pid], ano)).join('');
   }
+  /* Relatório anual do servidor (igual ao da Central): abre pronto para imprimir ou salvar em PDF */
+  AF.ACOES.relatorioAnual = (el) => {
+    const p = pessoaQualquer(el.dataset.id); const ano = Number(el.dataset.ano);
+    const certs = D.certificados.filter((c) => c.p === p.id && c.ano === ano);
+    if (!certs.length) { AF.aviso('Nenhum certificado em ' + ano + '.'); return; }
+    const jan = window.open('', '_blank');
+    if (!jan) { AF.aviso('O navegador bloqueou a nova janela. Permita janelas para este site e tente de novo.'); return; }
+    const e = (t) => esc(t);
+    const brasao = new URL(AF.PORTAL + 'assets/marca/emblema-portal-semec.webp', location.href).href;
+    const agora = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'long', timeStyle: 'short' }).format(new Date());
+    const blocos = D.formacoes.map((f, i) => {
+      const lin = certs.filter((c) => c.formacao === f.id);
+      return '<section class="stage"><h2>' + (i + 1) + '. ' + e(f.nome) + '</h2>' + (lin.length
+        ? '<table><thead><tr><th>Formação ou evento</th><th>Unidade vinculada</th><th>Carga horária</th><th>Situação do registro</th><th>Código do certificado</th></tr></thead><tbody>' +
+          lin.map((c) => '<tr><td>' + e(c.evento) + '</td><td>' + e(p.escola) + '</td><td>' + c.horas + ' horas</td><td>' + e(c.situacao) + '</td><td>TESTE-' + e(c.id.toUpperCase()) + '</td></tr>').join('') + '</tbody></table>'
+        : '<p class="empty-stage">Nenhuma participação disponível nesta formação até a data de emissão.</p>') + '</section>';
+    }).join('');
+    jan.document.open();
+    jan.document.write('<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Relatório de participação ' + ano + ' - ' + e(p.nome) + '</title><style>' +
+      '@page{size:A4;margin:14mm}body{font:12.5px/1.45 Arial,sans-serif;color:#09224d;margin:0;padding:28px;background:#fff}main{max-width:190mm;margin:0 auto}' +
+      'header{display:flex;align-items:center;gap:18px;border-bottom:3px solid #062a5a;padding-bottom:16px;margin-bottom:18px}.portal-logo{width:92px;height:92px;object-fit:contain;flex:0 0 auto}' +
+      '.brand p{margin:2px 0}.brand-name{color:#062a5a;font-size:15px;font-weight:800}h1{font-size:19px;line-height:1.25;margin:8px 0 0;text-transform:uppercase}h2{font-size:16px;margin:0 0 10px}p{margin:4px 0}.meta{color:#58708d}' +
+      '.identification{display:grid;grid-template-columns:1fr 1fr;gap:6px 18px;padding:13px 15px;border:1px solid #c8d9ec;border-radius:7px;background:#f8fbff;margin-bottom:18px}.identification p{margin:0}.wide{grid-column:1/-1}' +
+      '.stage{break-inside:avoid;margin-top:18px}.stage h2{padding:8px 10px;border-left:4px solid #e2a61a;background:#eef6ff;color:#062a5a}table{width:100%;border-collapse:collapse;margin-top:9px}' +
+      'th,td{border:1px solid #c8d9ec;padding:8px;text-align:left;vertical-align:top}th{background:#eaf4ff}.empty-stage{padding:10px;border:1px dashed #c8d9ec;color:#58708d}' +
+      '.official-note,.auth-block{margin-top:18px;padding:14px;border:1px solid #c8d9ec;border-radius:7px;background:#f8fbff;color:#294b70;text-align:justify;break-inside:avoid}.auth-block{border-left:4px solid #062a5a;background:#fff}' +
+      '.official-note h2,.auth-block h2{text-align:left;color:#062a5a}.source{font-size:11.5px;color:#58708d}.actions{margin:24px 0;text-align:center}.actions button{background:#062a5a;color:#fff;border:0;border-radius:6px;padding:10px 16px;font-weight:700;cursor:pointer}' +
+      '.teste{margin:0 0 14px;padding:8px 12px;border:1px dashed #d8a938;background:#fffbef;border-radius:6px}.document-footer{margin-top:16px;padding-top:10px;border-top:1px solid #c8d9ec;color:#58708d;font-size:11px;text-align:center}' +
+      '@media(max-width:700px){body{padding:18px}.identification{grid-template-columns:1fr}.wide{grid-column:auto}.portal-logo{width:72px;height:72px}}@media print{body{padding:0}.actions,.teste{display:none}}' +
+      '</style></head><body><main>' +
+      '<p class="teste">Versão de teste: dados de exemplo.</p>' +
+      '<header><img class="portal-logo" src="' + brasao + '" alt="Brasão do Portal SEMEC"><div class="brand"><p class="brand-name">Portal SEMEC — Área da Escola</p>' +
+      '<p class="meta">Prefeitura Municipal de Tangará da Serra — MT</p><p class="meta">Secretaria Municipal de Educação — SEMEC</p><p class="meta">Departamento Pedagógico</p>' +
+      '<h1>Relatório Individual de Participação e Certificação</h1></div></header>' +
+      '<section class="identification"><p>Nome completo: ' + e(p.nome) + '</p><p>Cargo: ' + e(p.cargo) + '</p><p>Ano de referência: ' + ano + '</p><p>Participações disponíveis: ' + certs.length + '</p>' +
+      '<p class="wide">Unidade(s) vinculada(s) aos registros: ' + e(p.escola) + '</p><p class="wide meta">Data e hora de emissão: ' + e(agora) + '</p></section>' +
+      blocos +
+      '<div class="actions"><button type="button" onclick="window.print()">Imprimir ou salvar em PDF</button></div>' +
+      '<section class="official-note"><h2>Informações sobre o documento</h2><p>Documento oficial de consulta emitido pela Área da Escola do Portal SEMEC, elaborado com base nos registros institucionais disponíveis na data de sua emissão. ' +
+      'As informações apresentadas refletem os dados de eventos e formações, participação, presença e certificação mantidos pela Secretaria Municipal de Educação de Tangará da Serra — MT. ' +
+      'Caso sejam identificadas divergências, omissões ou possíveis erros, a coordenação da escola deve fazer o pedido em Pedidos de correção, na Área da Escola, com identificação do servidor, do evento ou formação e descrição objetiva da inconsistência.</p>' +
+      '<p class="source">Fonte das informações: dados consolidados a partir das bases institucionais de registro de eventos e formações, participação, presença e certificação mantidas pela Secretaria Municipal de Educação de Tangará da Serra — MT.</p>' +
+      '<p class="source">Novos registros serão incorporados ao relatório à medida que forem disponibilizados. Este relatório não substitui os certificados individuais.</p></section>' +
+      '<section class="auth-block"><h2>Autenticidade do documento</h2><p><b>Unidade institucional autenticada:</b> ' + e(D.escola) + ', por ' + e(AF.usuario.nome) + '.</p>' +
+      '<p>Documento emitido eletronicamente pela Área da Escola do Portal SEMEC, mediante acesso confirmado por código enviado ao e-mail institucional da unidade. Dispensa assinatura manuscrita.</p>' +
+      '<p>Cada participação relacionada corresponde a um certificado individual com código próprio, que pode ser conferido pelo QR Code impresso no certificado, na página pública de validação do Portal SEMEC.</p>' +
+      '<p>Responsável pelos registros: Secretaria Municipal de Educação de Tangará da Serra — MT, Departamento Pedagógico.</p></section>' +
+      '<p class="document-footer">Documento gerado eletronicamente pela Área da Escola do Portal SEMEC.</p></main></body></html>');
+    jan.document.close();
+    AF.registrar('abriu o relatório anual de ' + p.nome);
+  };
   AF.ACOES.abrirPessoaCert = (el) => {
     const card = el.closest('.af-pc'); const aberto = !card.classList.contains('aberto');
     card.classList.toggle('aberto', aberto); el.setAttribute('aria-expanded', aberto);
