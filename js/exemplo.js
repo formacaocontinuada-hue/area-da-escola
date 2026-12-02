@@ -91,6 +91,12 @@ window.EXEMPLO = {
   // Na tela aparecem escondidos. Exemplo inventado.
   emailsSalvos: { p1: 'mariaaparecida.souza@exemplo.com' },
 
+  // Pedidos mensais de material para a Logística (o texto vai pelo 1Doc; aqui fica só o registro)
+  pedidosMaterial: [
+    { id: 'pm1', escola: 'CME Jardim das Flores', mes: '2026-11', por: 'Helena Martins', data: '28/10/2026', numero: 'Memorando 1187/2026',
+      itens: [{ item: 'Papel A4', qtd: '10 pacotes' }, { item: 'Detergente', qtd: '24 frascos' }, { item: 'Papel higiênico', qtd: '8 fardos' }, { item: 'Sabonete líquido', qtd: '6 galões' }, { item: 'Cola branca', qtd: '20 frascos' }] }
+  ],
+
   pedidos: [
     { id: 'm1', tipo: 'corrigir', pessoa: 'Teresa Andrade', certificado: 'Etapa 2 — Formação no Centro de Ensino', motivo: 'Horas erradas', para: 'Administrador do Portal', data: '20/11/2026', situacao: 'Respondido', resposta: 'Certificado refeito com 8 horas.' },
     { id: 'm2', tipo: 'naoRecebi', pessoa: 'Daniel Costa', certificado: 'Palestra Agosto Lilás', motivo: 'Estava no evento e o certificado não saiu', para: 'Educação Especial', data: '28/11/2026', situacao: 'Em andamento', resposta: '' }

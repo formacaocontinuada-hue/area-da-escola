@@ -360,3 +360,9 @@ button.tool-card { font: inherit; text-align: inherit; cursor: pointer; width: 1
 .af-titulo-secao::first-letter { text-transform: uppercase; }
 
 @media (max-width: 520px) { .af-guia { padding: 10px 12px; gap: 10px; } .af-guia img { width: 72px; height: 72px; } }
+
+/* Pedido de material */
+.af-repetir { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.af-repetir .af-h2 { margin: 2px 0 4px; }
+.af-linha .af-add { margin-top: 8px; grid-template-columns: minmax(0, 1fr) auto; align-items: end; }
+@media (max-width: 520px) { .af-linha .af-add { grid-template-columns: 1fr; } }

@@ -83,6 +83,7 @@
           cartao('#/formacao', 'presenca', 'Quem está em formação', 'Presenças nos eventos, para o ponto.') +
           cartao('#/escola', 'area-formador-05', FES().nome, 'Encontros na escola, presença e relatório.') +
           cartao('#/quadro', 'area-formador-04', 'Nosso quadro', 'Servidores da escola, foto e crachá.') +
+          cartao('#/material', 'documentos', 'Pedido de material', 'O pedido mensal para a Logística, pronto para o 1Doc.') +
         '</div>' +
         (semRel.length || respondidos.length ? painel('Precisa de você', 'Para resolver',
           respondidos.map((m) => '<div class="af-pedido"><p>Seu pedido de correção para <b>' + esc(m.pessoa) + '</b> foi <b>respondido</b>.</p>' + acoes(link('#/pedidos', 'Ver a resposta')) + '</div>').join('') +

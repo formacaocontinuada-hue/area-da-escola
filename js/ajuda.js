@@ -19,6 +19,8 @@
       r: '<p>Em <b>Calendário e planner</b> ficam as datas que vêm e o calendário escolar em PDF. Toque em <b>Pôr no Google Agenda</b> para guardar uma data. No planner, escreva a tarefa da equipe e marque quando fizer.</p>', ir: '#/calendario' },
     { id: 'funcoes', p: 'Onde fica o Tangará Sorteia e a Calculadora?', lugares: ['funcoes', 'inicio'], chaves: 'sorteia sorteio bingo calculadora funcoes adicionais ferramentas extras',
       r: '<p>No menu ☰, em <b>Funções adicionais</b>. Cada ferramenta abre em outra aba: para voltar, é só fechar a aba.</p>', ir: '#/funcoes' },
+    { id: 'material', p: 'Como faço o pedido mensal de material?', lugares: ['material', 'inicio'], chaves: 'material logistica pedido mensal limpeza papel expediente 1doc memorando',
+      r: '<ol><li>Em <b>Pedido de material</b>, escolha o mês.</li><li>Escreva os itens ou toque em <b>Usar a lista do mês passado</b>.</li><li>Toque em <b>Escrever o pedido</b>, copie o texto e envie pelo 1Doc para a Logística.</li><li>Anote o número do 1Doc.</li></ol>', ir: '#/material' },
     { id: 'correcao', p: 'O certificado está errado. O que faço?', lugares: ['certificados', 'pedidos'], chaves: 'correcao corrigir errado horas nome falta certificado pedido',
       r: '<ol><li>Em <b>Consultar certificados</b>, procure a pessoa.</li><li>No certificado, toque em <b>Corrigir</b> e escolha o que está errado.</li><li>Envie. O pedido vai direto para quem fez a formação.</li></ol><p>A resposta aparece em <b>Pedidos de correção</b>.</p>', ir: '#/certificados' },
     { id: 'naorecebi', p: 'A pessoa participou e não recebeu o certificado', lugares: ['inicio', 'certificados', 'eventos', 'pedidos'], chaves: 'participou nao recebeu nao saiu certificado sumiu nao aparece evento',
