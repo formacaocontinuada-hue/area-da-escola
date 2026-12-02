@@ -14,12 +14,14 @@
   const hojeBR = () => { const d = new Date(); return String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0') + '/' + d.getFullYear(); };
 
   function cartaoCert(c, comNome) {
-    const p = pessoaQualquer(c.p);
-    return '<div class="af-cert"><div class="af-cert-topo">' + pill(corSit(c.situacao), c.situacao) + '<span class="af-quando">' + esc(NOME_FORM(c.formacao)) + ' · ' + esc(c.data) + '</span></div>' +
-      '<p>' + (comNome ? '<a class="af-nome" href="#/servidor/' + p.id + '">' + esc(p.nome) + '</a><br>' : '') + '<b>' + esc(c.evento) + '</b><br>' + c.horas + ' horas</p>' +
-      (c.situacao === 'Ativo' ? acoes(botao('teste', 'Abrir', 'button-ghost', ' data-t="abrir"'), botao('teste', 'Baixar', 'button-ghost', ' data-t="baixar"'),
-        botao('teste', 'Enviar por e-mail', 'button-ghost', ' data-t="email"'), link('#/corrigir/' + c.id, 'Corrigir'))
-        : '<p class="af-quando">' + (c.situacao === 'Substituído' ? 'Este certificado foi trocado por um novo. Use o certificado ativo.' : 'Certificado cancelado.') + '</p>') + '</div>';
+    const p = pessoaQualquer(c.p); const ativo = c.situacao === 'Ativo';
+    return AF.certLinha({
+      nome: comNome ? p.nome : '', href: '#/servidor/' + p.id, evento: c.evento,
+      det: NOME_FORM(c.formacao) + ' · ' + c.horas + ' h · ' + c.data, selo: [corSit(c.situacao), c.situacao],
+      nota: ativo ? '' : (c.situacao === 'Substituído' ? 'Trocado por um novo: use o certificado ativo.' : 'Certificado cancelado.'),
+      botoes: ativo ? [{ acao: 'teste', txt: 'Abrir', extra: ' data-t="abrir"' }, { acao: 'teste', txt: 'Baixar', extra: ' data-t="baixar"' },
+        { acao: 'teste', txt: 'E-mail', extra: ' data-t="email"' }, { href: '#/corrigir/' + c.id, txt: 'Corrigir', forte: true }] : []
+    });
   }
 
   /* ===== CONSULTAR CERTIFICADOS ===== */
@@ -43,10 +45,11 @@
         '<section class="panel af-form">' +
           '<label class="af-busca"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg><span class="sr-only">Nome do servidor</span>' +
           '<input id="busca" data-busca-cert type="search" placeholder="Nome do servidor (pelo menos 3 letras)" value="' + esc(F.termo) + '" autocomplete="off"></label>' +
+          '<details class="af-filtros"' + (AF.estado.filtrosAbertos ? ' open' : '') + '><summary>Filtros: <b>' + esc(F.ano) + ' · ' + esc(F.formacao ? NOME_FORM(F.formacao) : 'todas as formações') + ' · ' + esc(F.situacao || 'todas as situações') + '</b></summary>' +
           '<div class="af-tres">' + campo('Ano', sel('fAno', anos().map((a) => [a, a]), F.ano)) +
             campo('Formação', sel('fForm', D.formacoes.map((f) => [f.id, f.nome]), F.formacao, 'Todas')) +
             campo('Situação', sel('fSit', [['Ativo', 'Ativo'], ['Substituído', 'Substituído'], ['Cancelado', 'Cancelado']], F.situacao, 'Todas')) + '</div>' +
-          acoes(botao('limparCert', 'Limpar', 'button-ghost')) +
+          acoes(botao('limparCert', 'Limpar os filtros', 'button-ghost')) + '</details>' +
         '</section>' +
         painel(termo.length >= 3 ? 'Resultado da pesquisa' : D.escola, termo.length >= 3 ? 'Certificados encontrados' : 'Certificados da escola',
           achados.length ? achados.map((c) => cartaoCert(c, true)).join('')
@@ -55,6 +58,7 @@
     };
   };
   AF.MUDANCAS.filtroCert = () => {
+    AF.estado.filtrosAbertos = true;
     const F = AF.estado.cert; F.ano = document.getElementById('fAno').value; F.formacao = document.getElementById('fForm').value; F.situacao = document.getElementById('fSit').value; AF.desenhar(true);
   };
   AF.ACOES.limparCert = () => { AF.estado.cert = { termo: '', ano: anos()[0], formacao: '', situacao: 'Ativo' }; AF.desenhar(true); };

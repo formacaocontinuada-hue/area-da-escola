@@ -58,6 +58,19 @@ window.AF = (function () {
   const campo = (rotulo, input, ajuda) => '<label class="field"><span>' + esc(rotulo) + '</span>' + input + (ajuda ? '<small class="af-dica">' + ajuda + '</small>' : '') + '</label>';
   const barra = (feito, total) => '<span class="af-barra" role="img" aria-label="' + feito + ' de ' + total + '"><span style="width:' + (total ? Math.min(100, Math.round(100 * feito / total)) : 0) + '%"></span></span>';
 
+  /* Um certificado numa linha só (igual em todas as áreas):
+     nome (opcional) · evento · detalhes + selo, e botões pequenos ao lado */
+  function certLinha(o) {
+    const b = (acao, txt, extra, forte) => '<button class="af-mini' + (forte ? ' forte' : '') + '" type="button" data-acao="' + acao + '"' + (extra || '') + '>' + esc(txt) + '</button>';
+    const botoes = (o.botoes || []).map((x) => x.href ? '<a class="af-mini' + (x.forte ? ' forte' : '') + '" href="' + x.href + '">' + esc(x.txt) + '</a>' : b(x.acao, x.txt, x.extra, x.forte)).join('');
+    return '<div class="af-certl"><div class="af-certl-info">' +
+      (o.nome ? (o.href ? '<a class="af-certl-nome" href="' + o.href + '">' + esc(o.nome) + '</a>' : '<span class="af-certl-nome">' + esc(o.nome) + '</span>') : '') +
+      '<span class="af-certl-evento">' + esc(o.evento) + '</span>' +
+      '<span class="af-certl-det">' + (o.selo ? '<span class="pill ' + o.selo[0] + '">' + esc(o.selo[1]) + '</span> ' : '') + esc(o.det) + '</span>' +
+      (o.nota ? '<span class="af-certl-det">' + esc(o.nota) + '</span>' : '') +
+      '</div>' + (botoes ? '<div class="af-certl-acoes">' + botoes + '</div>' : '') + '</div>';
+  }
+
   /* Aviso rápido */
   let avisoT;
   function aviso(t) {
@@ -96,7 +109,7 @@ window.AF = (function () {
 
   return {
     PORTAL, D, esc, iniciais, mascote, dataBR, hoje, agora, novoId, guia, cartao, painel, linha, lista, pill, botao, link, acoes, campo, barra,
-    aviso, copiar, ler, gravar, pessoa, turma, encontro, evento, formadorPorId, registrar, estaNa, turmasDe,
+    certLinha, aviso, copiar, ler, gravar, pessoa, turma, encontro, evento, formadorPorId, registrar, estaNa, turmasDe,
     TELAS: {}, ACOES: {}, MUDANCAS: {}, estado: {}, usuario: null, desenhar: () => {}
   };
 })();

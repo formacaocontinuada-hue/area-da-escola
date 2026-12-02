@@ -267,3 +267,27 @@ a.af-opcao { text-decoration: none; }
   .topbar, .sidebar, .backdrop, .af-robo, .af-ajuda, .af-caminho, .af-guia, .af-acoes-linha, .af-chips, .site-footer, .af-aviso { display: none !important; }
   .main { padding: 0 !important; } .panel { box-shadow: none !important; break-inside: avoid; }
 }
+
+/* Certificado numa linha só (igual em todas as áreas) */
+.af-certl { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 16px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.af-certl:last-child { border-bottom: 0; }
+.af-certl-info { display: grid; gap: 2px; min-width: 0; }
+.af-certl-nome { font-weight: 800; color: var(--navy); text-decoration: none; }
+a.af-certl-nome:hover, a.af-certl-nome:focus-visible { color: var(--blue); }
+.af-certl-evento { font-weight: 700; color: var(--text); font-size: 0.95rem; line-height: 1.3; }
+.af-certl-det { font-size: 0.84rem; color: var(--muted); }
+.af-certl-det .pill { margin-right: 4px; vertical-align: 1px; }
+.af-certl-acoes { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
+.af-mini { display: inline-flex; align-items: center; min-height: 34px; padding: 0 10px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--surface); color: var(--navy); font: 700 0.82rem var(--font); text-decoration: none; cursor: pointer; }
+.af-mini:hover { border-color: var(--blue); }
+.af-mini.forte { background: var(--navy); border-color: var(--navy); color: #fff; }
+@media (max-width: 600px) { .af-certl { grid-template-columns: 1fr; } .af-certl-acoes { justify-content: flex-start; } }
+.af-filtros summary { cursor: pointer; padding: 6px 0; color: var(--muted); font-size: 0.9rem; }
+.af-filtros summary b { color: var(--navy); }
+.af-filtros[open] summary { margin-bottom: 10px; }
+.af-form .af-filtros { display: grid; }
+@media (max-width: 600px) {
+  .af-numeros { gap: 6px; }
+  .af-numeros a, .af-numeros > span { padding: 8px 10px; font-size: 0.74rem; line-height: 1.25; }
+  .af-numeros b { font-size: 1.35rem; }
+}
