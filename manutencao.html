@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <title>Em manutenção | Portal SEMEC</title>
+  <link rel="icon" href="https://formacaocontinuada-hue.github.io/portalsemec_tgamt/assets/marca/emblema-portal-semec.webp" type="image/webp">
+  <style>
+    :root { --navy: #062a5a; --azul: #0b1f4d; }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 16px;
+      background: radial-gradient(circle at 50% 0%, #10306b 0%, var(--azul) 60%, #071436 100%); color: #fff;
+      font-family: Arial, Helvetica, sans-serif; text-align: center; }
+    main { display: grid; gap: 16px; justify-items: center; width: 100%; max-width: 560px; }
+    img { width: 100%; height: auto; border-radius: 20px; box-shadow: 0 18px 50px rgba(0, 0, 0, 0.35); }
+    p { margin: 0; line-height: 1.5; color: #dbe9fb; }
+    a { color: #7fe3f0; font-weight: 700; }
+    .liberado { padding: 10px 14px; border-radius: 12px; background: rgba(255, 255, 255, 0.1); }
+  </style>
+</head>
+<body>
+  <main>
+    <img src="assets/avisos/manutencao.webp" width="900" height="900"
+      alt="Portal SEMEC em manutenção. Previsão de retorno: 03/12, à tarde. Tangará da Serra, MT.">
+    <p>Estamos melhorando o Portal SEMEC para ficar mais fácil de usar.<br>Obrigado pela paciência!</p>
+    <p id="msg" class="liberado" hidden></p>
+  </main>
+  <script>
+    // manutencao.html?liberar  -> este aparelho volta a ver o Portal durante a manutenção
+    // manutencao.html?bloquear -> este aparelho volta a ver o aviso
+    (function () {
+      var q = location.search, msg = document.getElementById('msg');
+      try {
+        if (/[?&]liberar\b/.test(q)) { localStorage.setItem('portal-semec-liberado', '1'); msg.innerHTML = 'Este aparelho está liberado. <a href="index.html">Abrir o Portal</a>'; msg.hidden = false; }
+        if (/[?&]bloquear\b/.test(q)) { localStorage.removeItem('portal-semec-liberado'); msg.textContent = 'Este aparelho voltou a ver o aviso de manutenção.'; msg.hidden = false; }
+      } catch (e) { /* sem armazenamento: segue o aviso */ }
+    })();
+  </script>
+</body>
+</html>

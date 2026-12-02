@@ -1,0 +1,251 @@
+/*
+  Área do Formador — só o que é próprio desta área.
+  Todo o resto (topo, menu ☰, painéis, cartões, botões, selos, entrada) vem
+  do css/portal.css do Portal, para manter um só padrão visual.
+*/
+
+[hidden] { display: none !important; }
+
+/* Quem está usando (no topo) ------------------------------------------- */
+.af-quem { grid-template-columns: 40px minmax(0, 1fr); color: inherit; text-decoration: none; border-radius: var(--radius); }
+.af-quem:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+@media (max-width: 719px) { .af-quem div { display: none; } .af-quem { grid-template-columns: 40px; justify-self: end; } .topbar { grid-template-columns: minmax(0, 1fr) auto; align-items: center; } }
+
+/* Caminho (ida e volta) ------------------------------------------------- */
+.af-caminho { display: flex; flex-wrap: wrap; gap: 4px 6px; align-items: center; margin: 0; font-size: 0.88rem; color: var(--muted); }
+.af-caminho a { color: var(--blue); font-weight: 700; text-decoration: none; }
+.af-voltar { display: inline-flex; align-items: center; gap: 6px; margin-right: 8px; font-weight: 800; }
+
+/* O Tangará guia -------------------------------------------------------- */
+.af-guia { display: flex; gap: 12px; align-items: flex-end; }
+.af-guia img { width: 84px; height: 84px; object-fit: contain; flex: 0 0 auto; }
+.af-balao {
+  flex: 1; padding: 14px 16px; border-radius: 18px 18px 18px 4px;
+  background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow-sm);
+  font-size: 1rem; line-height: 1.5; color: var(--text-body);
+}
+.af-balao b { color: var(--navy); }
+
+/* Cartão principal do Início (Registrar presença) ----------------------- */
+.tool-card.af-destaque { background: var(--navy); border-color: var(--navy); }
+.tool-card.af-destaque strong { color: #fff; font-size: 1.15rem; }
+.tool-card.af-destaque small { color: #c9e2f8; }
+@media (min-width: 720px) { .tool-card.af-destaque { grid-column: 1 / -1; } }
+
+/* Avisos dentro dos painéis --------------------------------------------- */
+.af-pedido { display: grid; gap: 10px; padding: 14px; border: 2px solid var(--gold); border-radius: var(--radius); background: #fffbef; }
+.af-pedido p { margin: 0; line-height: 1.45; }
+.af-acoes-linha { display: flex; flex-wrap: wrap; gap: 8px; }
+.af-quando { font-size: 0.84rem; color: var(--muted); }
+
+/* Pessoas --------------------------------------------------------------- */
+.af-busca { position: relative; display: block; }
+.af-busca input {
+  box-sizing: border-box; width: 100%; min-height: 50px; padding: 0 16px 0 46px;
+  border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--surface);
+  font: 1rem var(--font); color: var(--text);
+}
+.af-busca svg { position: absolute; left: 15px; top: 14px; width: 22px; height: 22px; fill: none; stroke: var(--muted); stroke-width: 2; stroke-linecap: round; }
+.af-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.af-chip {
+  min-height: 40px; padding: 0 16px; border: 1px solid var(--line-strong); border-radius: 999px;
+  background: var(--surface); color: var(--navy); font: 700 0.9rem var(--font); cursor: pointer;
+}
+.af-chip[aria-pressed="true"] { background: var(--navy); border-color: var(--navy); color: #fff; }
+.af-lista { display: grid; }
+.af-linha {
+  display: flex; gap: 12px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--line);
+  color: inherit; text-decoration: none;
+}
+.af-linha:last-child { border-bottom: 0; }
+.af-linha:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.af-linha .af-nome { display: block; font-weight: 700; color: var(--navy); }
+.af-linha .af-sub { display: block; font-size: 0.86rem; color: var(--muted); }
+.af-linha .pill { margin-top: 4px; }
+.af-linha .af-seta { margin-left: auto; color: var(--muted); font-size: 1.4rem; }
+.af-ini {
+  display: inline-flex; flex: 0 0 auto; align-items: center; justify-content: center;
+  width: 40px; height: 40px; border-radius: 50%; background: var(--blue-soft); color: var(--navy); font-weight: 800;
+}
+.user-summary.af-quem .af-ini { display: inline-flex; width: 40px; height: 40px; box-sizing: border-box; background: var(--gold-light); border: 2px solid var(--gold); color: var(--navy); font-size: 0.95rem; font-weight: 800; }
+.af-ini.grande { width: 72px; height: 72px; font-size: 1.4rem; }
+.af-pessoa-topo { display: flex; gap: 14px; align-items: center; }
+.af-pessoa-topo h2 { margin: 0; color: var(--navy); font-size: 1.3rem; }
+.af-pessoa-topo p { margin: 2px 0 0; color: var(--muted); }
+.af-cert { display: grid; gap: 8px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+.af-cert:last-child { border-bottom: 0; padding-bottom: 0; }
+.af-cert-topo { display: flex; justify-content: space-between; gap: 8px; align-items: center; }
+
+/* Em construção --------------------------------------------------------- */
+.af-construcao ul { margin: 0; padding-left: 20px; line-height: 1.7; color: var(--text-body); }
+
+/* Entrada: escolher o nome ---------------------------------------------- */
+.af-nomes { display: grid; gap: 10px; margin: 6px 0; text-align: left; }
+.af-nomes button {
+  display: flex; gap: 12px; align-items: center; min-height: 58px; padding: 8px 14px;
+  border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--surface);
+  font: 700 1.05rem var(--font); color: var(--navy); cursor: pointer;
+}
+.af-nomes button:hover, .af-nomes button:focus-visible { border-color: var(--blue); box-shadow: var(--shadow-sm); }
+
+/* Aviso rápido ---------------------------------------------------------- */
+.af-aviso {
+  position: fixed; left: 50%; bottom: 24px; z-index: 60; transform: translateX(-50%);
+  max-width: min(92vw, 520px); padding: 12px 18px; border-radius: 14px;
+  background: var(--navy); color: #fff; font-weight: 700; text-align: center; box-shadow: var(--shadow-md);
+}
+
+/* ===== Fase 1b: telas que faltavam ===== */
+.af-h2 { margin: 0 0 4px; color: var(--navy); font-size: 1.3rem; line-height: 1.2; }
+.af-rotulo { margin: 12px 0 6px; font-weight: 800; color: var(--navy); }
+.af-ajuda { display: block; margin-top: 4px; font-weight: 400; color: var(--muted); font-size: 0.84rem; }
+.af-link { padding: 6px 0; border: 0; background: none; color: var(--blue); font: 700 0.95rem var(--font); text-decoration: underline; cursor: pointer; text-align: left; }
+.af-form { display: grid; gap: 14px; }
+.af-form .field textarea, .af-form .field input, .af-form .field select { font-size: 1rem; }
+.af-dois { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.af-contagem { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 8px 0 0; color: var(--text-body); }
+.af-passos { margin: 0; display: flex; align-items: center; gap: 10px; font-weight: 800; color: var(--muted); font-size: 0.9rem; }
+
+/* barrinha de andamento */
+.af-barra { display: inline-block; vertical-align: middle; width: 120px; max-width: 100%; height: 8px; border-radius: 99px; background: var(--blue-soft); overflow: hidden; }
+.af-barra > span { display: block; height: 100%; border-radius: 99px; background: var(--blue); }
+.af-sub .af-barra { margin-left: 6px; }
+
+/* internet */
+.af-online { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; color: var(--text-body); font-size: 0.92rem; }
+.af-offline .af-guia img { width: 64px; height: 64px; }
+
+/* leitor de presença */
+.af-leitor { display: grid; gap: 10px; justify-items: stretch; }
+.af-botao-grande { min-height: 64px !important; font-size: 1.15rem !important; }
+.af-confirma { text-align: center; display: grid; justify-items: center; gap: 6px; border: 2px solid var(--blue); }
+.af-confirma h2 { margin: 6px 0 0; color: var(--navy); font-size: 1.4rem; }
+.af-confirma p { margin: 0; }
+.af-confirma .af-acoes-linha { justify-content: center; margin-top: 8px; }
+.af-foto-grande { display: grid; place-items: center; width: 128px; height: 128px; border-radius: 50%; background: var(--blue-soft); color: var(--navy); font-size: 2.4rem; font-weight: 800; line-height: 1; border: 4px solid var(--gold); }
+.af-foto-grande small { display: block; font-size: 0.72rem; font-weight: 700; color: var(--muted); margin-top: -18px; }
+.af-pergunta { font-weight: 800; color: var(--navy); margin-top: 8px !important; }
+.af-doc { display: grid; gap: 10px; width: 100%; text-align: left; margin-top: 8px; }
+.af-linha-botao { width: 100%; border: 0; border-bottom: 1px solid var(--line); background: none; font: inherit; text-align: left; cursor: pointer; }
+
+/* assistente: opções grandes */
+.af-opcoes { display: grid; gap: 10px; }
+.af-opcao { display: grid; gap: 2px; min-height: 64px; padding: 12px 16px; border: 2px solid var(--line-strong); border-radius: var(--radius); background: var(--surface); text-align: left; font: 1.05rem var(--font); color: var(--navy); cursor: pointer; }
+.af-opcao small { color: var(--muted); font-size: 0.88rem; }
+.af-opcao.escolhida, .af-opcao:hover, .af-opcao:focus-visible { border-color: var(--blue); box-shadow: var(--shadow-sm); }
+
+/* relatório */
+.af-foto-grupo { width: 100%; max-height: 320px; object-fit: cover; border-radius: var(--radius); }
+.af-regra + .af-regra { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
+.af-regra h3 { margin: 0 0 6px; color: var(--navy); font-size: 1.02rem; }
+
+/* eventos: tarefas */
+.af-tarefas { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.af-tarefa { border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow-sm); }
+.af-tarefa summary { display: flex; align-items: center; gap: 12px; padding: 14px; cursor: pointer; list-style: none; }
+.af-tarefa summary::-webkit-details-marker { display: none; }
+.af-tarefa summary > span:nth-child(2) { flex: 1; }
+.af-tarefa summary small { display: block; color: var(--muted); font-size: 0.86rem; }
+.af-tarefa summary b { color: var(--navy); }
+.af-num { display: inline-grid; place-items: center; flex: 0 0 auto; width: 34px; height: 34px; border-radius: 50%; background: var(--blue-soft); color: var(--navy); font-weight: 800; }
+.af-tarefa.feita .af-num { background: #1a8c63; color: #fff; }
+.af-tarefa[open] { border-color: var(--blue); }
+.af-tarefa-corpo { display: grid; gap: 10px; padding: 0 14px 14px; }
+.af-tarefa-corpo p { margin: 0; line-height: 1.45; }
+.af-add { display: grid; gap: 8px; }
+.af-tirar { margin-left: auto; }
+
+/* pedir material */
+.af-item { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 8px; }
+.af-texto { box-sizing: border-box; width: 100%; padding: 12px; border: 1px solid var(--line-strong); border-radius: var(--radius); font: 0.95rem/1.5 var(--font); color: var(--text); background: var(--surface-soft, #f7fafd); resize: vertical; }
+.af-passo-a-passo { margin: 0 0 12px; padding-left: 22px; line-height: 1.7; color: var(--text-body); }
+
+/* perfil */
+.af-capa { display: flex; align-items: center; gap: 16px; padding: 20px; border-radius: var(--radius-lg); color: #fff; box-shadow: var(--shadow-sm); }
+.af-capa h2 { margin: 0; font-size: 1.35rem; }
+.af-capa p { margin: 4px 0 0; opacity: 0.92; }
+.af-sobre { font-style: italic; }
+.capa-azul { background: linear-gradient(135deg, #062a5a, #1767ad); }
+.capa-dourado { background: linear-gradient(135deg, #8a6212, #d8a938); }
+.capa-verde { background: linear-gradient(135deg, #0f5c40, #1a8c63); }
+.capa-vinho { background: linear-gradient(135deg, #5c1230, #a3355f); }
+.af-cor { border-width: 2px; }
+.af-cor.cor-azul[aria-pressed="true"] { background: #062a5a; }
+.af-cor.cor-dourado[aria-pressed="true"] { background: #a47718; border-color: #a47718; }
+.af-cor.cor-verde[aria-pressed="true"] { background: #1a8c63; border-color: #1a8c63; }
+.af-cor.cor-vinho[aria-pressed="true"] { background: #a3355f; border-color: #a3355f; }
+.af-foto-perfil { flex: 0 0 auto; width: 88px; height: 88px; border-radius: 50%; border: 3px solid #fff; object-fit: cover; }
+.af-sem-foto { display: grid; place-items: center; background: rgba(255,255,255,0.2); font-size: 1.8rem; font-weight: 800; }
+.user-summary.af-quem .af-ini { background-size: cover; background-position: center; }
+.af-cracha { display: grid; justify-items: center; gap: 6px; max-width: 340px; width: 100%; margin: 0 auto; padding: 0 0 22px; border-radius: 22px; background: var(--surface); box-shadow: var(--shadow-md); overflow: hidden; text-align: center; }
+.af-cracha-topo { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; padding: 14px; background: var(--navy); color: #fff; font-size: 0.85rem; text-align: left; }
+.af-cracha-topo img { width: 40px; height: 40px; object-fit: contain; }
+.af-foto-cracha { width: 110px; height: 110px; margin-top: 14px; border-radius: 50%; border: 4px solid var(--gold); object-fit: cover; }
+.af-cracha .af-sem-foto { background: var(--blue-soft); color: var(--navy); }
+.af-cracha h2 { margin: 6px 0 0; color: var(--navy); font-size: 1.3rem; }
+.af-cracha p { margin: 0; color: var(--muted); }
+.af-qr { display: grid; place-items: center; min-height: 180px; margin-top: 10px; }
+.af-codigo { font-family: monospace; letter-spacing: 0.08em; }
+.af-horas { margin-left: auto; font-weight: 800; color: var(--navy); white-space: nowrap; }
+
+@media (max-width: 420px) {
+  .af-dois, .af-item { grid-template-columns: 1fr; }
+  .af-capa { flex-direction: column; text-align: center; }
+}
+.af-marcar .af-linha { cursor: pointer; }
+.af-marcar input[type="checkbox"] { width: 24px; height: 24px; flex: 0 0 auto; accent-color: var(--blue); }
+.af-aviso-turma { color: #8a6212 !important; }
+.af-trocar-turma { display: grid; gap: 8px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
+
+/* ===== Ajuda rápida: o Tangará no cantinho ===== */
+.af-robo { position: fixed; right: 16px; bottom: 16px; z-index: 40; display: flex; align-items: center; gap: 6px; padding: 6px 16px 6px 6px; border: 2px solid var(--gold); border-radius: 999px; background: var(--navy); color: #fff; font: 800 0.95rem var(--font); box-shadow: var(--shadow-md); cursor: pointer; }
+.af-robo img { width: 46px; height: 46px; border-radius: 50%; background: #fff; object-fit: contain; }
+.af-robo:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+.af-ajuda { position: fixed; right: 16px; bottom: 16px; z-index: 45; display: flex; flex-direction: column; width: min(380px, calc(100vw - 32px)); height: min(560px, calc(100vh - 32px)); border: 1px solid var(--line); border-radius: 20px; background: var(--surface); box-shadow: 0 18px 50px rgba(2, 29, 73, 0.28); overflow: hidden; }
+.af-ajuda[hidden] { display: none !important; }
+.af-ajuda header { display: flex; align-items: center; gap: 10px; padding: 10px 12px; background: var(--navy); color: #fff; }
+.af-ajuda header img { width: 42px; height: 42px; border-radius: 50%; background: #fff; object-fit: contain; }
+.af-ajuda header div { flex: 1; }
+.af-ajuda header strong { display: block; }
+.af-ajuda header span { font-size: 0.8rem; color: #c9e2f8; }
+.af-ajuda-fechar { width: 40px; height: 40px; border: 0; border-radius: 50%; background: rgba(255,255,255,0.14); color: #fff; font-size: 1.6rem; line-height: 1; cursor: pointer; }
+.af-ajuda-corpo { flex: 1; overflow-y: auto; display: grid; align-content: start; gap: 10px; padding: 12px; background: var(--page-bg); }
+.af-msg { display: flex; gap: 8px; align-items: flex-end; }
+.af-msg > div { max-width: 85%; padding: 10px 12px; border-radius: 16px; font-size: 0.95rem; line-height: 1.45; }
+.af-msg.tangara img { width: 32px; height: 32px; flex: 0 0 auto; object-fit: contain; }
+.af-msg.tangara > div { background: var(--surface); border: 1px solid var(--line); border-bottom-left-radius: 4px; color: var(--text-body); }
+.af-msg.eu { justify-content: flex-end; }
+.af-msg.eu > div { background: var(--blue); color: #fff; border-bottom-right-radius: 4px; }
+.af-msg ol { margin: 4px 0; padding-left: 20px; }
+.af-msg p { margin: 4px 0; }
+.af-msg-ir { display: inline-block; margin-top: 8px; padding: 8px 14px; border-radius: 999px; background: var(--navy); color: #fff !important; font-weight: 800; text-decoration: none; }
+.af-msg-mais { font-weight: 700; color: var(--navy); }
+.af-ajuda-sugestoes { display: flex; flex-wrap: wrap; gap: 6px; }
+.af-ajuda-sugestoes button { padding: 8px 12px; border: 1px solid var(--blue); border-radius: 999px; background: var(--surface); color: var(--blue); font: 700 0.86rem var(--font); text-align: left; cursor: pointer; }
+.af-ajuda-form { display: flex; gap: 6px; padding: 10px; border-top: 1px solid var(--line); }
+.af-ajuda-form input { flex: 1; min-width: 0; min-height: 44px; padding: 0 12px; border: 1px solid var(--line-strong); border-radius: 999px; font: 1rem var(--font); }
+.af-ajuda-form button { min-height: 44px; padding: 0 16px; border: 0; border-radius: 999px; background: var(--navy); color: #fff; font: 800 0.95rem var(--font); cursor: pointer; }
+.af-ajuda-todas { margin: 0; padding: 0 12px 10px; font-size: 0.84rem; color: var(--muted); }
+.af-ajuda-todas button { padding: 0; border: 0; background: none; color: var(--blue); font: 700 0.84rem var(--font); text-decoration: underline; cursor: pointer; }
+.af-ajuda-todas a { color: var(--blue); font-weight: 700; }
+@media (max-width: 719px) {
+  .af-ajuda { right: 0; bottom: 0; width: 100vw; height: 88vh; border-radius: 20px 20px 0 0; }
+  .af-robo span { display: none; }
+  .af-robo { padding: 4px; }
+}
+.af-aviso { bottom: 90px; }
+.content { padding-bottom: 72px; }
+
+/* Entrada por código */
+.af-nomes button span small { display: block; font-weight: 400; font-size: 0.86rem; color: var(--muted); }
+.af-codigo-campo input { font-size: 1.6rem !important; letter-spacing: 0.4em; text-align: center; }
+.af-teste { margin: 0; padding: 8px 12px; border-radius: 10px; background: #fffbef; border: 1px dashed var(--gold); font-size: 0.9rem; }
+.af-entrada-rodape { margin: 4px 0 0; }
+.af-nomes button > span:only-child { display: block; text-align: left; }
+.auth-page .af-robo { bottom: 12px; right: 12px; }
+
+/* Área da Escola: números do Início */
+.af-numeros { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.af-numeros a { display: grid; gap: 2px; padding: 14px; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface); box-shadow: var(--shadow-sm); color: var(--muted); text-decoration: none; font-size: 0.86rem; }
+.af-numeros b { font-size: 1.8rem; color: var(--navy); line-height: 1.1; }
+.af-leitor .af-link { text-align: center; }

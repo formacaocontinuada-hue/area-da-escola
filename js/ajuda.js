@@ -1,0 +1,108 @@
+/*
+  AJUDA RÁPIDA — o Tangará no cantinho da tela.
+  Respostas prontas, escritas pela equipe (sem inteligência artificial):
+  funciona sem internet e nenhum dado sai do aparelho.
+  Para mudar uma resposta, é só editar a lista PERGUNTAS.
+*/
+(function (AF) {
+  'use strict';
+  const { esc, mascote } = AF;
+  const CONTATO = 'https://formacaocontinuada-hue.github.io/central-certificados-semec/entrar-em-contato.html?de=escola';
+
+  // lugares: em quais telas a pergunta aparece primeiro
+  const PERGUNTAS = [
+    { id: 'cert', p: 'Como vejo os certificados de um servidor?', lugares: ['inicio', 'certificados'], chaves: 'certificado ver baixar abrir procurar servidor',
+      r: '<ol><li>Toque em <b>Certificados</b>.</li><li>Digite pelo menos 3 letras do nome.</li><li>Toque no nome e escolha <b>Abrir</b>, <b>Baixar</b> ou <b>Enviar por e-mail</b>.</li></ol><p>Dá para ver os de qualquer servidor da rede. O CPF nunca aparece.</p>', ir: '#/certificados' },
+    { id: 'correcao', p: 'O certificado está errado. O que faço?', lugares: ['inicio', 'certificados', 'pedidos'], chaves: 'correcao corrigir errado horas nome falta certificado pedido',
+      r: '<ol><li>Abra o certificado do servidor.</li><li>Toque em <b>Pedir correção</b> e escolha o que está errado.</li><li>Explique em poucas palavras e envie.</li></ol><p>O pedido vai direto para quem fez a formação. A resposta aparece em <b>Meus pedidos</b>.</p>', ir: '#/certificados' },
+    { id: 'ponto', p: 'Como vejo quem esteve em formação (ponto)?', lugares: ['inicio', 'formacao'], chaves: 'ponto presenca formacao falta justificar mes evento esteve professor',
+      r: '<p>Toque em <b>Quem está em formação</b> e escolha o mês. Aparecem as presenças dos servidores da escola nos eventos formativos, com dia, período e horas.</p>', ir: '#/formacao' },
+    { id: 'encontro', p: 'Como marco um encontro na escola?', lugares: ['inicio', 'escola'], chaves: 'marcar encontro formacao escola agendar data',
+      r: '<p>Toque em <b>Formação na escola</b> e depois em <b>Marcar um encontro</b>. Eu pergunto uma coisa de cada vez: dia, horário, lugar e tema.</p>', ir: '#/encontro/novo' },
+    { id: 'presenca', p: 'Como registro a presença no encontro?', lugares: ['escola'], chaves: 'presenca registrar qr cracha lista assinada papel lancar',
+      r: '<p>Abra o encontro e toque em <b>Registrar presença</b>. Valem três jeitos:</p><ol><li><b>QR do crachá</b>.</li><li><b>Lista assinada</b>: foto da lista e marcar quem assinou.</li><li><b>Lançada pela escola</b>: marcar quem participou e dizer o motivo.</li></ol>', ir: '#/escola' },
+    { id: 'relatorio', p: 'Como faço o relatório do encontro?', lugares: ['inicio', 'escola'], chaves: 'relatorio encontro foto grupo ata',
+      r: '<p>Abra o encontro e toque em <b>Relatório do encontro</b>. A parte de cima já vem pronta; escreva o que foi trabalhado e ponha a foto do grupo. Dá para guardar e terminar depois.</p>', ir: '#/escola' },
+    { id: 'quadro', p: 'Como incluo ou tiro um servidor da escola?', lugares: ['inicio', 'quadro'], chaves: 'incluir tirar servidor quadro saida entrada novo foto cracha',
+      r: '<p>Isso fica no <b>Nosso quadro</b>, que abre em outra aba. Lá também ficam a foto e o crachá. A saída não apaga a pessoa nem os certificados.</p>', ir: '#/quadro' },
+    { id: 'codigo', p: 'O código de entrada não chegou', lugares: ['inicio', 'equipe'], chaves: 'codigo entrar entrada login acesso email nao chegou spam senha aparelho',
+      r: '<ol><li>O código vai para o <b>e-mail institucional da escola</b>.</li><li>Olhe também a caixa de <b>spam</b>.</li><li>Toque em <b>Mandar de novo</b>.</li></ol><p>O aparelho fica lembrado por 30 dias. Em computador emprestado, use <b>Sair deste aparelho</b> no menu ☰.</p>' },
+    { id: 'quem', p: 'Não sou eu que estou usando', lugares: ['inicio', 'equipe'], chaves: 'trocar usuario nao sou eu outra pessoa nome',
+      r: '<p>Abra o menu ☰ e toque em <b>Trocar de pessoa</b>. Depois é só tocar no seu nome.</p>' },
+    { id: 'equipe', p: 'Meu nome não está na lista da equipe', lugares: ['equipe'], chaves: 'nome lista equipe gestora diretor coordenador secretario acesso',
+      r: '<p>Fale com o <a href="' + CONTATO + '">Contato Administrativo do Portal SEMEC</a> para incluir o seu nome.</p>' }
+  ];
+
+  const tirarAcentos = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+  function procurar(texto) {
+    const palavras = tirarAcentos(texto).split(/[^a-z0-9]+/).filter((w) => w.length > 2);
+    if (!palavras.length) return [];
+    return PERGUNTAS.map((q) => {
+      const alvo = tirarAcentos(q.p + ' ' + q.chaves);
+      return { q, pontos: palavras.reduce((s, w) => s + (alvo.includes(w) ? 1 : 0), 0) };
+    }).filter((x) => x.pontos > 0).sort((a, b) => b.pontos - a.pontos).slice(0, 3).map((x) => x.q);
+  }
+
+  /* Montagem */
+  const botao = document.createElement('button');
+  botao.className = 'af-robo'; botao.type = 'button'; botao.setAttribute('aria-expanded', 'false'); botao.setAttribute('aria-controls', 'afAjuda');
+  botao.innerHTML = '<img src="' + mascote('ajuda') + '" alt=""><span>Ajuda</span>';
+  const janela = document.createElement('section');
+  janela.className = 'af-ajuda'; janela.id = 'afAjuda'; janela.hidden = true; janela.setAttribute('role', 'dialog'); janela.setAttribute('aria-label', 'Ajuda do Tangará');
+  document.body.append(botao, janela);
+
+  let conversa = []; // [{ quem: 'eu'|'tangara', html }]
+  const lugarAtual = () => { const a = document.querySelector('#menu-lateral [aria-current="page"]'); return a ? a.dataset.lugar : 'inicio'; };
+
+  function sugestoes(lista) {
+    return '<div class="af-ajuda-sugestoes">' + lista.map((q) => '<button type="button" data-pergunta="' + q.id + '">' + esc(q.p) + '</button>').join('') + '</div>';
+  }
+  function desenhar() {
+    const daTela = PERGUNTAS.filter((q) => q.lugares.includes(lugarAtual())).slice(0, 4);
+    const inicio = '<div class="af-msg tangara"><img src="' + mascote('ajuda') + '" alt=""><div>Oi! Sou o Tangará. Toque numa dúvida ou escreva com as suas palavras.</div></div>' +
+      sugestoes(daTela.length ? daTela : PERGUNTAS.slice(0, 4));
+    janela.innerHTML =
+      '<header><img src="' + mascote('ajuda') + '" alt=""><div><strong>Tangará ajuda</strong><span>Respostas rápidas</span></div>' +
+      '<button type="button" class="af-ajuda-fechar" aria-label="Fechar a ajuda">×</button></header>' +
+      '<div class="af-ajuda-corpo" id="afAjudaCorpo">' + inicio +
+        conversa.map((m) => m.quem === 'eu' ? '<div class="af-msg eu"><div>' + esc(m.html) + '</div></div>'
+          : '<div class="af-msg tangara"><img src="' + mascote('ajuda') + '" alt=""><div>' + m.html + '</div></div>').join('') +
+      '</div>' +
+      '<form class="af-ajuda-form"><label class="sr-only" for="afPergunta">Escreva sua dúvida</label>' +
+      '<input id="afPergunta" type="text" autocomplete="off" placeholder="Escreva sua dúvida…"><button type="submit">Enviar</button></form>' +
+      '<p class="af-ajuda-todas"><button type="button" data-todas>Ver todas as dúvidas</button> · <a href="' + CONTATO + '">Falar com uma pessoa</a></p>';
+    const corpo = document.getElementById('afAjudaCorpo'); corpo.scrollTop = corpo.scrollHeight;
+  }
+  function responder(q) {
+    conversa.push({ quem: 'eu', html: q.p });
+    conversa.push({ quem: 'tangara', html: q.r + (q.ir ? '<a class="af-msg-ir" href="' + q.ir + '" data-ir>Me leve lá ›</a>' : '') });
+    desenhar();
+  }
+  function abrir() { janela.hidden = false; botao.setAttribute('aria-expanded', 'true'); botao.hidden = true; desenhar(); document.getElementById('afPergunta').focus(); }
+  function fechar() { janela.hidden = true; botao.hidden = false; botao.setAttribute('aria-expanded', 'false'); botao.focus(); }
+
+  botao.addEventListener('click', abrir);
+  janela.addEventListener('click', (ev) => {
+    if (ev.target.closest('.af-ajuda-fechar')) { fechar(); return; }
+    const s = ev.target.closest('[data-pergunta]');
+    if (s) { responder(PERGUNTAS.find((q) => q.id === s.dataset.pergunta)); return; }
+    if (ev.target.closest('[data-todas]')) { conversa.push({ quem: 'tangara', html: 'Estas são todas as dúvidas que eu sei responder:' + sugestoes(PERGUNTAS) }); desenhar(); return; }
+    if (ev.target.closest('[data-ir]')) { if (window.matchMedia('(max-width: 719px)').matches) fechar(); }
+  });
+  janela.addEventListener('submit', (ev) => {
+    ev.preventDefault();
+    const campo = document.getElementById('afPergunta'); const t = campo.value.trim(); if (!t) return;
+    const achou = procurar(t);
+    conversa.push({ quem: 'eu', html: t });
+    if (achou.length) {
+      const q = achou[0];
+      conversa.push({ quem: 'tangara', html: q.r + (q.ir ? '<a class="af-msg-ir" href="' + q.ir + '" data-ir>Me leve lá ›</a>' : '') +
+        (achou.length > 1 ? '<p class="af-msg-mais">Era outra coisa?</p>' + sugestoes(achou.slice(1)) : '') });
+    } else {
+      conversa.push({ quem: 'tangara', html: 'Não entendi bem. Tente com outras palavras, toque em <b>Ver todas as dúvidas</b> ou <a href="' + CONTATO + '">fale com o Contato Administrativo do Portal SEMEC</a>.' });
+    }
+    desenhar(); document.getElementById('afPergunta').focus();
+  });
+  document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && !janela.hidden) fechar(); });
+  window.addEventListener('hashchange', () => { if (!janela.hidden) desenhar(); });
+})(window.AF);

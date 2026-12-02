@@ -1,0 +1,102 @@
+/*
+  ÁREA DO FORMADOR — peças comuns a todas as telas.
+  Cada lugar do menu fica num arquivo (telas-*.js) e se registra em AF.TELAS.
+  Botões usam data-acao="nome" e chamam AF.ACOES[nome].
+*/
+window.AF = (function () {
+  'use strict';
+
+  const PORTAL = window.PORTAL || 'portal/';
+  const D = window.EXEMPLO;
+
+  // Imagens do Tangará que ficam nesta área (as demais vêm do Portal).
+  const PROPRIAS = ['area-formador-01', 'area-formador-02', 'area-formador-03', 'area-formador-04', 'area-formador-05', 'area-formador-06',
+    'bom-dia', 'boa-tarde', 'boa-noite', 'qr-code', 'presenca', 'presenca-confirmada', 'presenca-duplicada', 'documentos',
+    'sem-resultados', 'sem-conexao', 'sincronizando', 'cursos', 'perfil', 'editar-perfil', 'trocar-foto', 'historico',
+    'certificados-emitido', 'atencao', 'camera', 'inscricao', 'relatorios', 'comunicado', 'concluido', 'pensando', 'prazo',
+    'seguranca', 'parabens'];
+
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const iniciais = (n) => String(n).split(/\s+/).filter((w) => w.length > 2).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
+  const mascote = (fig) => (PROPRIAS.includes(fig) ? 'assets/mascote/' : PORTAL + 'assets/mascote/') + 'tangara-' + fig + '.webp';
+  const DIAS = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
+  function dataBR(iso, comDia) {
+    if (!iso) return '';
+    const [a, m, d] = iso.split('-').map(Number);
+    const dt = new Date(a, m - 1, d);
+    return (comDia ? DIAS[dt.getDay()] + ', ' : '') + String(d).padStart(2, '0') + '/' + String(m).padStart(2, '0') + '/' + a;
+  }
+  const hoje = () => { const t = new Date(); return t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0'); };
+  const agora = () => { const t = new Date(); return String(t.getHours()).padStart(2, '0') + ':' + String(t.getMinutes()).padStart(2, '0'); };
+  let seq = 100;
+  const novoId = (p) => p + (++seq);
+
+  /* Peças das telas (usam os componentes do Portal) */
+  function guia(fig, html) {
+    return '<div class="af-guia"><img src="' + mascote(fig) + '" alt=""><div class="af-balao">' + html + '</div></div>';
+  }
+  function cartao(href, fig, titulo, sub, destaque) {
+    return '<a class="tool-card' + (destaque ? ' af-destaque' : '') + '" href="' + href + '">' +
+      '<img class="tool-card-icon" src="' + mascote(fig) + '" alt="" width="88" height="88">' +
+      '<strong>' + esc(titulo) + '</strong><small>' + esc(sub) + '</small></a>';
+  }
+  function painel(kicker, titulo, corpo, lado) {
+    return '<section class="panel"><div class="panel-heading"><div><p class="kicker">' + esc(kicker) + '</p><h2>' + esc(titulo) + '</h2></div>' +
+      (lado ? '<span>' + esc(lado) + '</span>' : '') + '</div>' + corpo + '</section>';
+  }
+  function linha(href, ini, nome, sub, extra) {
+    const tag = href ? 'a' : 'div';
+    return '<' + tag + ' class="af-linha"' + (href ? ' href="' + href + '"' : '') + '>' + (ini ? '<span class="af-ini">' + esc(ini) + '</span>' : '') +
+      '<span><span class="af-nome">' + esc(nome) + '</span>' + (sub ? '<span class="af-sub">' + sub + '</span>' : '') + (extra || '') + '</span>' +
+      (href ? '<span class="af-seta" aria-hidden="true">›</span>' : '') + '</' + tag + '>';
+  }
+  const lista = (itens, vazio) => itens.length ? '<div class="af-lista">' + itens.join('') + '</div>' : (vazio || '');
+  const pill = (cls, t) => '<span class="pill ' + cls + '">' + esc(t) + '</span>';
+  const botao = (acao, texto, cls, attrs) => '<button class="button ' + (cls || 'button-primary') + '" type="button" data-acao="' + acao + '"' + (attrs || '') + '>' + esc(texto) + '</button>';
+  const link = (href, texto, cls) => '<a class="button ' + (cls || 'button-primary') + '" href="' + href + '">' + esc(texto) + '</a>';
+  const acoes = (...b) => '<div class="af-acoes-linha">' + b.join('') + '</div>';
+  const campo = (rotulo, input, ajuda) => '<label class="field"><span>' + esc(rotulo) + '</span>' + input + (ajuda ? '<small class="af-ajuda">' + ajuda + '</small>' : '') + '</label>';
+  const barra = (feito, total) => '<span class="af-barra" role="img" aria-label="' + feito + ' de ' + total + '"><span style="width:' + (total ? Math.min(100, Math.round(100 * feito / total)) : 0) + '%"></span></span>';
+
+  /* Aviso rápido */
+  let avisoT;
+  function aviso(t) {
+    const a = document.getElementById('aviso'); if (!a) return;
+    a.textContent = t; a.hidden = false; clearTimeout(avisoT); avisoT = setTimeout(() => { a.hidden = true; }, 3800);
+  }
+
+  /* Copiar texto (com plano B para aparelhos antigos) */
+  function copiar(texto, msg) {
+    const ok1 = msg || 'Copiado.';
+    const plano = () => {
+      const t = document.createElement('textarea'); t.value = texto; t.setAttribute('readonly', ''); t.style.position = 'fixed'; t.style.opacity = '0';
+      document.body.appendChild(t); t.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      t.remove(); aviso(ok ? ok1 : 'Não consegui copiar. Segure o dedo no texto e escolha Copiar.');
+    };
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(texto).then(() => aviso(ok1), plano);
+    else plano();
+  }
+
+  /* Guardar só neste aparelho (pode falhar: então segue sem lembrar) */
+  function ler(chave) { try { return JSON.parse(localStorage.getItem(chave) || 'null'); } catch (e) { return null; } }
+  function gravar(chave, v) { try { if (v == null) localStorage.removeItem(chave); else localStorage.setItem(chave, JSON.stringify(v)); } catch (e) { /* nada */ } }
+
+  const pessoa = (id) => D.pessoas.find((p) => p.id === id);
+  const turma = (id) => D.turmas.find((t) => t.id === id);
+  const encontro = (id) => D.encontros.find((e) => e.id === id);
+  const evento = (id) => D.eventos.find((e) => e.id === id);
+  const formadorPorId = (id) => D.equipe.find((f) => f.id === id);
+  // Uma pessoa pode estar em mais de uma turma: quem decide é a formadora.
+  const estaNa = (p, tid) => (p.turmas || []).includes(tid);
+  const turmasDe = (p) => (p.turmas || []).map(turma).filter(Boolean);
+
+  function registrar(oque) {
+    D.registro.unshift({ quando: 'agora', quem: AF.usuario ? AF.usuario.nome : '', oque });
+  }
+
+  return {
+    PORTAL, D, esc, iniciais, mascote, dataBR, hoje, agora, novoId, guia, cartao, painel, linha, lista, pill, botao, link, acoes, campo, barra,
+    aviso, copiar, ler, gravar, pessoa, turma, encontro, evento, formadorPorId, registrar, estaNa, turmasDe,
+    TELAS: {}, ACOES: {}, MUDANCAS: {}, estado: {}, usuario: null, desenhar: () => {}
+  };
+})();
