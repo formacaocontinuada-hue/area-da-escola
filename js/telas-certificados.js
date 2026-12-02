@@ -7,20 +7,26 @@
   'use strict';
   const { D, esc, iniciais, guia, painel, linha, lista, pill, botao, link, acoes, campo } = AF;
   const NOME_FORM = (id) => (D.formacoes.find((f) => f.id === id) || {}).nome || id;
+  // Formação cujo certificado junta vários eventos no verso (ex.: Etapa I): na correção, pede em qual evento foi.
+  const PARTES = (id) => (D.formacoes.find((f) => f.id === id) || {}).partes || [];
+  const selParte = (id, form, atual) => campo('Em qual evento da ' + NOME_FORM(form) + '?', '<select id="' + id + '"><option value="">Escolha…</option>' +
+    PARTES(form).map((x) => '<option' + (x === atual ? ' selected' : '') + '>' + esc(x) + '</option>').join('') + '</select>',
+    'O verso do certificado descreve cada participação. Escolhendo o evento certo, o certificado sai corrigido no lugar certo.');
   const todos = () => D.pessoas.map((p) => ({ ...p, escola: D.escola, daqui: true })).concat(D.rede.map((r) => ({ ...r, daqui: false })));
   const pessoaQualquer = (id) => todos().find((x) => x.id === id);
   const corSit = (s) => s === 'Ativo' ? 'pill-ok' : (s === 'Substituído' ? 'pill-waiting' : 'pill-muted');
   const anos = () => [...new Set(D.certificados.map((c) => c.ano))].sort().reverse();
   const hojeBR = () => { const d = new Date(); return String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0') + '/' + d.getFullYear(); };
 
+  AF.estado.marcados = AF.estado.marcados || {}; // caixinhas marcadas para mandar por e-mail
   // Uma linha por certificado, igual à Central
   function linhaCert(c) {
     const ativo = c.situacao === 'Ativo';
     return AF.certLinha({
-      titulo: c.evento, selo: ativo ? '' : c.situacao, escolher: ativo ? c.id : '', caixa: true,
+      titulo: c.evento, selo: ativo ? '' : c.situacao, escolher: ativo ? c.id : '', caixa: true, marcado: !!AF.estado.marcados[c.id],
       meta: NOME_FORM(c.formacao) + ' · ' + c.data + ' · ' + c.horas + ' horas',
       botoes: [{ acao: 'teste', txt: 'Ver', extra: ' data-t="abrir"', desligado: !ativo }, { acao: 'teste', txt: 'Baixar', extra: ' data-t="baixar"', desligado: !ativo },
-        { acao: 'teste', txt: 'Enviar', extra: ' data-t="email"', desligado: !ativo }, ativo ? { href: '#/corrigir/' + c.id, txt: 'Corrigir' } : { acao: 'teste', txt: 'Corrigir', desligado: true }]
+        ativo ? { href: '#/enviar/' + c.p + '/' + c.id, txt: 'Enviar' } : { acao: 'teste', txt: 'Enviar', desligado: true }, ativo ? { href: '#/corrigir/' + c.id, txt: 'Corrigir' } : { acao: 'teste', txt: 'Corrigir', desligado: true }]
     });
   }
   // Cartão azul da pessoa (abre e fecha), igual à Central
@@ -32,7 +38,7 @@
       id: pid, nome: p.nome, aberto,
       resumo: p.cargo + ' · ' + certs.length + (certs.length === 1 ? ' certificado' : ' certificados') + (ano ? ' em ' + ano : '') + ' · ' + p.escola,
       acoes: '<button class="af-pc-btn" type="button" data-acao="relatorioAnual" data-id="' + p.id + '" data-ano="' + esc(ano || anos()[0]) + '">Relatório anual ' + esc(ano || anos()[0]) + '</button>' +
-        '<button class="af-pc-btn forte" type="button" data-acao="teste" data-t="email"' + (temAtivo ? '' : ' disabled') + '>✉ Enviar por e-mail</button>',
+        (temAtivo ? '<a class="af-pc-btn forte" href="#/enviar/' + p.id + '">✉ Enviar por e-mail</a>' : '<button class="af-pc-btn forte" type="button" disabled>✉ Enviar por e-mail</button>'),
       linhas: certs.map(linhaCert).join('')
     });
   }
@@ -165,6 +171,7 @@
         '<p class="af-rotulo">O que está errado?</p><div class="af-opcoes">' + MOTIVOS.map((m) => '<button type="button" class="af-opcao' + (C.motivo === m ? ' escolhida' : '') + '" data-acao="motivo" data-v="' + esc(m) + '"><b>' + esc(m) + '</b></button>').join('') + '</div>' +
         (C.motivo ? '<section class="panel af-form">' +
           (C.motivo === 'Nome errado' ? campo('Nome correto', '<input type="text" id="cNome" placeholder="Nome completo, com acentos">') : '') +
+          (C.motivo !== 'Nome errado' && PARTES(c.formacao).length ? selParte('cParte', c.formacao) : '') +
           (C.motivo === 'Horas erradas' || C.motivo === 'Falta um encontro ou evento' ? campo('Carga horária certa (horas)', '<input type="number" id="cHoras" min="1">') : '') +
           campo('Explique' + (C.motivo === 'Outro motivo' ? '' : ' (se precisar)'), '<textarea id="cDetalhe" rows="3" placeholder="Não escreva CPF aqui."></textarea>') +
           acoes(botao('enviarCorrigir', 'Enviar o pedido'), link('#/servidor/' + p.id, 'Cancelar', 'button-ghost')) + '</section>' : '')
@@ -177,9 +184,75 @@
     if (C.motivo === 'Nome errado' && !v('cNome')) { AF.aviso('Escreva o nome correto.'); return; }
     if ((C.motivo === 'Horas erradas' || C.motivo === 'Falta um encontro ou evento') && !v('cHoras')) { AF.aviso('Escreva a carga horária certa.'); return; }
     if (C.motivo === 'Outro motivo' && !v('cDetalhe')) { AF.aviso('Explique o que está errado.'); return; }
-    D.pedidos.unshift({ id: AF.novoId('m'), tipo: 'corrigir', pessoa: p.nome, certificado: c.evento, motivo: C.motivo, para: c.responsavel, data: hojeBR(), situacao: 'Em andamento', resposta: '', visto: true });
+    const parte = v('cParte');
+    if (C.motivo !== 'Nome errado' && C.motivo !== 'Outro motivo' && PARTES(c.formacao).length && !parte) { AF.aviso('Escolha em qual evento foi.'); return; }
+    D.pedidos.unshift({ id: AF.novoId('m'), tipo: 'corrigir', pessoa: p.nome, certificado: c.evento + (parte ? ' (' + parte + ')' : ''), motivo: C.motivo, para: c.responsavel, data: hojeBR(), situacao: 'Em andamento', resposta: '', visto: true });
     AF.registrar('pediu correção do certificado de ' + p.nome); AF.estado.corrigir = null;
     AF.aviso('Pedido enviado para ' + c.responsavel + '.'); location.hash = '#/pedidos';
+  };
+
+  /* ===== ENVIAR POR E-MAIL (mesmo método da Central) =====
+     Escolhe os certificados (os marcados ou todos), digita o e-mail do servidor, confirma e envia.
+     Dá para deixar o e-mail guardado para a próxima vez: fica no cadastro do servidor e aparece escondido. */
+  const esconder = (em) => { const [u, d] = String(em).split('@'); return (u || '').slice(0, 2) + '•••••@' + (d || ''); };
+  const emailOk = (em) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em);
+  AF.estado.envio = null;
+  AF.TELAS.enviar = (partes) => {
+    const p = pessoaQualquer(partes[1]);
+    if (!p) return { titulo: 'Enviar por e-mail', lugar: 'certificados', caminho: [['Consultar certificados', '#/certificados'], ['Enviar por e-mail']], html: guia('404', 'Não achei esse servidor.') };
+    const certs = D.certificados.filter((c) => c.p === p.id && c.situacao === 'Ativo').sort((a, b) => b.ano - a.ano);
+    if (!AF.estado.envio || AF.estado.envio.p !== p.id) {
+      // começa com: o certificado do botão Enviar, ou os que estavam marcados, ou nenhum
+      const ini = partes[2] ? [partes[2]] : certs.filter((c) => AF.estado.marcados[c.id]).map((c) => c.id);
+      AF.estado.envio = { p: p.id, sel: ini, usarSalvo: !!D.emailsSalvos[p.id] };
+    }
+    const E = AF.estado.envio; const salvo = D.emailsSalvos[p.id];
+    return {
+      titulo: 'Enviar por e-mail', lugar: 'certificados', caminho: [['Consultar certificados', '#/certificados'], [p.nome, '#/servidor/' + p.id], ['Enviar por e-mail']],
+      html: guia('comunicado', 'Vou mandar os certificados de <b>' + esc(p.nome) + '</b> para o e-mail que você indicar. <b>1.</b> Marque os certificados. <b>2.</b> Confira o e-mail. <b>3.</b> Envie.') +
+        painel('1. Certificados', 'Quais certificados?', '<p class="af-quando">Marque os que vão no e-mail. Ou use o botão <b>Enviar todos</b> lá embaixo.</p>' +
+          certs.map((c) => AF.certLinha({ titulo: c.evento, meta: NOME_FORM(c.formacao) + ' · ' + c.data + ' · ' + c.horas + ' horas', escolher: c.id, marcado: E.sel.includes(c.id) })).join(''),
+          E.sel.length + ' de ' + certs.length + ' marcados') +
+        painel('2. E-mail', 'Para qual e-mail?',
+          (salvo ? '<div class="af-opcoes">' +
+              '<button type="button" class="af-opcao' + (E.usarSalvo ? ' escolhida' : '') + '" data-acao="emailSalvo" data-v="1"><b>Usar o e-mail guardado</b><small>' + esc(esconder(salvo)) + '</small></button>' +
+              '<button type="button" class="af-opcao' + (E.usarSalvo ? '' : ' escolhida') + '" data-acao="emailSalvo" data-v="0"><b>Digitar outro e-mail</b><small>O guardado continua guardado, a menos que você troque.</small></button></div>' : '') +
+          (!salvo || !E.usarSalvo ? '<div class="af-form">' +
+              campo('E-mail do servidor', '<input type="email" id="eEmail" autocomplete="off" inputmode="email" placeholder="nome@exemplo.com">', 'Confira letra por letra antes de enviar.') +
+              '<label class="check"><input type="checkbox" id="eGuardar"><span>Guardar este e-mail para a próxima vez' + (salvo ? ' (troca o que estava guardado)' : '') + '</span></label></div>' : '') +
+          '<label class="check"><input type="checkbox" id="eConfirmo"><span>Confirmo que este e-mail é de <b>' + esc(p.nome) + '</b>.</span></label>') +
+        painel('3. Enviar', 'Pronto para enviar?', acoes(
+          botao('enviarEmail', 'Enviar os marcados (' + E.sel.length + ')', 'button-primary', ' data-modo="marcados"' + (E.sel.length ? '' : ' disabled')),
+          botao('enviarEmail', 'Enviar todos (' + certs.length + ')', 'button-ghost', ' data-modo="todos"'),
+          link('#/servidor/' + p.id, 'Cancelar', 'button-ghost')) +
+          '<p class="af-quando">O e-mail sai do Portal SEMEC, com o link de cada certificado. O CPF não vai no e-mail.</p>')
+    };
+  };
+  AF.ACOES.emailSalvo = (el) => { AF.estado.envio.usarSalvo = el.dataset.v === '1'; AF.desenhar(true); };
+  AF.MUDANCAS.escolherCert = (el) => {
+    const id = el.dataset.escolherCert;
+    if (location.hash.startsWith('#/enviar/') && AF.estado.envio) {
+      const s = AF.estado.envio.sel; const i = s.indexOf(id);
+      if (el.checked && i < 0) s.push(id); if (!el.checked && i >= 0) s.splice(i, 1);
+      AF.desenhar(true); return;
+    }
+    if (el.checked) AF.estado.marcados[id] = true; else delete AF.estado.marcados[id];
+  };
+  AF.ACOES.enviarEmail = (el) => {
+    const E = AF.estado.envio; const p = pessoaQualquer(E.p);
+    const ids = el.dataset.modo === 'todos' ? D.certificados.filter((c) => c.p === p.id && c.situacao === 'Ativo').map((c) => c.id) : E.sel;
+    if (!ids.length) { AF.aviso('Marque pelo menos um certificado.'); return; }
+    const campoEm = document.getElementById('eEmail');
+    const email = campoEm ? campoEm.value.trim() : D.emailsSalvos[p.id];
+    if (!emailOk(email)) { AF.aviso('Confira o e-mail: parece incompleto.'); if (campoEm) campoEm.focus(); return; }
+    if (!document.getElementById('eConfirmo').checked) { AF.aviso('Marque a confirmação de que o e-mail é do servidor.'); return; }
+    const guardar = document.getElementById('eGuardar');
+    if (guardar && guardar.checked) D.emailsSalvos[p.id] = email;
+    ids.forEach((id) => { delete AF.estado.marcados[id]; });
+    AF.registrar('enviou ' + ids.length + (ids.length === 1 ? ' certificado' : ' certificados') + ' de ' + p.nome + ' por e-mail');
+    AF.estado.envio = null;
+    AF.aviso('No teste o e-mail não sai. De verdade: ' + ids.length + (ids.length === 1 ? ' certificado enviado' : ' certificados enviados') + ' para ' + esconder(email) + '.');
+    location.hash = '#/servidor/' + p.id;
   };
 
   /* ===== EVENTOS COM CERTIFICADO ===== */
@@ -220,7 +293,8 @@
           '<a class="af-opcao" href="#/pedidos/novo"><b>A pessoa estava no evento e o certificado não saiu</b><small>Antes, veja os <span>eventos com certificado</span>.</small></a></div>')) +
         (novo ? '<section class="panel af-form">' +
           campo('Formação', '<select id="pForm" data-muda="pedidoForm"><option value="">Escolha…</option>' + D.formacoes.map((x) => '<option value="' + x.id + '"' + (x.id === N.formacao ? ' selected' : '') + '>' + esc(x.nome) + '</option>').join('') + '</select>') +
-          campo('Em qual evento?', '<select id="pEvento"><option value="">Escolha…</option>' + evs.map((g) => '<option' + (g.nome === N.evento ? ' selected' : '') + '>' + esc(g.nome) + '</option>').join('') + '</select>', 'Cada evento tem um responsável. Na dúvida, escolha o evento em que a pessoa esteve.') +
+          campo('Qual certificado?', '<select id="pEvento"><option value="">Escolha…</option>' + evs.map((g) => '<option' + (g.nome === N.evento || evs.length === 1 ? ' selected' : '') + '>' + esc(g.nome) + '</option>').join('') + '</select>', 'Cada certificado tem um responsável, que recebe o pedido.') +
+          (PARTES(N.formacao).length ? selParte('pParte', N.formacao) : '') +
           campo('Nome completo da pessoa', '<input type="text" id="pNome" placeholder="Como deve sair no certificado, com acentos">') +
           campo('CPF (se souber)', '<input type="text" id="pCpf" inputmode="numeric" maxlength="14" data-mascara="cpf" autocomplete="off">', 'Ajuda a achar a pessoa no cadastro. Não aparece em nenhuma tela.') +
           campo('Carga horária certa (horas)', '<input type="number" id="pHoras" min="1">') +
@@ -241,14 +315,19 @@
     if (!v('pForm') || !v('pEvento')) { AF.aviso('Escolha a formação e o evento.'); return; }
     if (v('pNome').split(/\s+/).length < 2) { AF.aviso('Escreva o nome completo da pessoa.'); return; }
     const ev = D.eventosCert.gerados.find((g) => g.nome === v('pEvento'));
+    const parteEl = document.getElementById('pParte'); const parte = parteEl ? parteEl.value : '';
+    if (parteEl && !parte) { AF.aviso('Escolha em qual evento a pessoa esteve.'); return; }
     document.getElementById('pCpf').value = ''; // o CPF vai só para conferência, não fica na tela
-    D.pedidos.unshift({ id: AF.novoId('m'), tipo: 'naoRecebi', pessoa: v('pNome'), certificado: ev.nome, motivo: 'Estava no evento e o certificado não saiu', para: ev.responsavel, data: hojeBR(), situacao: 'Em andamento', resposta: '', visto: true });
+    D.pedidos.unshift({ id: AF.novoId('m'), tipo: 'naoRecebi', pessoa: v('pNome'), certificado: ev.nome + (parte ? ' (' + parte + ')' : ''), motivo: 'Estava no evento e o certificado não saiu', para: ev.responsavel, data: hojeBR(), situacao: 'Em andamento', resposta: '', visto: true });
     AF.registrar('pediu o certificado de ' + v('pNome') + ' (' + ev.nome + ')'); AF.estado.novoPedido = { formacao: '', evento: '' }; AF.estado.pedidosFiltro = 'andamento';
     AF.aviso('Pedido enviado para ' + ev.responsavel + '.'); location.hash = '#/pedidos';
   };
 
   /* ===== RELATÓRIO DA ESCOLA ===== */
   AF.estado.soAviso = false;
+  // Quem entra no relatório: lotado na escola, com atuação na escola pelo cadastro e quem a escola marcou como servidor do local
+  const VINCULO = { lotacao: 'Lotação na escola', atuacao: 'Atuação na escola (cadastro)', marcado: 'Marcado pela escola' };
+  const porque = (p) => p.vinculo === 'atuacao' ? VINCULO.atuacao + (p.lotadaEm ? ' · lotação: ' + p.lotadaEm : '') : (VINCULO[p.vinculo] || VINCULO.lotacao);
   AF.TELAS['relatorio-escola'] = () => {
     const ano = anos()[0];
     const encs = D.encontros.filter((e) => e.data.startsWith(String(ano)) && e.data < AF.hoje()).sort((a, b) => a.data.localeCompare(b.data));
@@ -268,18 +347,20 @@
         acoes(botao('imprimir', 'Imprimir ou salvar em PDF')) +
         '<div class="af-numeros">' +
           '<span><b>' + doAno.length + '</b><span>certificados de ' + ano + '</span></span>' +
-          '<span><b>' + D.pessoas.length + '</b><span>servidores na escola</span></span>' +
+          '<span><b>' + D.pessoas.length + '</b><span>servidores no relatório</span></span>' +
           '<span><b>' + linhas.filter((l) => l.aviso).length + '</b><span>com aviso</span></span>' +
         '</div>' +
+        '<p class="af-quando">Entram no relatório: <b>' + D.pessoas.filter((p) => (p.vinculo || 'lotacao') === 'lotacao').length + '</b> com lotação na escola, <b>' +
+          D.pessoas.filter((p) => p.vinculo === 'atuacao').length + '</b> com atuação na escola pelo cadastro e <b>' + D.pessoas.filter((p) => p.vinculo === 'marcado').length + '</b> marcado(s) pela escola como servidor do local. Para mudar quem aparece, use o <a href="#/quadro">Nosso quadro</a>.</p>' +
         '<div class="af-chips"><button class="af-chip" type="button" data-acao="soAviso" aria-pressed="' + !AF.estado.soAviso + '">Todos</button><button class="af-chip" type="button" data-acao="soAviso" aria-pressed="' + AF.estado.soAviso + '">Só quem tem aviso</button></div>' +
         painel(D.regras.formacaoEscola.nome, 'Lista da escola × certificado',
           '<p class="af-quando">Cada encontro mostra o que está marcado na presença (✓ participou, – não marcado). As horas do certificado vêm dessa lista.</p>' +
           '<div class="af-tabela-rolar"><table class="af-tabela"><thead><tr><th>Servidor</th>' + encs.map((e) => '<th title="' + esc(e.titulo) + '">' + esc(AF.dataBR(e.data).slice(0, 5)) + '</th>').join('') + '<th>Lista</th><th>Certificado</th></tr></thead><tbody>' +
-          mostrar.map((l) => '<tr' + (l.aviso ? ' class="af-com-aviso"' : '') + '><td><b>' + esc(l.p.nome) + '</b>' + (l.aviso ? '<br><small>' + esc(l.aviso) + '</small>' : '') + '</td>' +
+          mostrar.map((l) => '<tr' + (l.aviso ? ' class="af-com-aviso"' : '') + '><td><b>' + esc(l.p.nome) + '</b><br><small class="af-vinculo">' + esc(porque(l.p)) + '</small>' + (l.aviso ? '<br><small>' + esc(l.aviso) + '</small>' : '') + '</td>' +
             l.marc.map((m) => '<td class="af-c">' + (m ? '✓' : '–') + '</td>').join('') + '<td class="af-c">' + l.horasLista + ' h</td><td class="af-c">' + (l.cert ? l.cert.horas + ' h' : '—') + '</td></tr>').join('') +
           '</tbody></table></div>') +
         painel('Por pessoa', 'Todos os certificados de ' + ano, lista(D.pessoas.map((p) => { const cs = doAno.filter((c) => c.p === p.id);
-          return linha('#/servidor/' + p.id, iniciais(p.nome), p.nome, cs.length ? cs.map((c) => esc(c.evento) + ' (' + c.horas + ' h)').join(' · ') : 'Nenhum certificado em ' + ano); }))) +
+          return linha('#/servidor/' + p.id, iniciais(p.nome), p.nome, esc(porque(p)) + ' — ' + (cs.length ? cs.map((c) => esc(c.evento) + ' (' + c.horas + ' h)').join(' · ') : 'Nenhum certificado em ' + ano)); }))) +
         painel('Entenda', 'Por que a carga horária pode parecer errada', '<ul class="af-construcao">' +
           '<li><b>' + esc(D.regras.formacaoEscola.nome) + ':</b> as horas saem da presença registrada pela escola. Encontro sem presença marcada não conta.</li>' +
           '<li><b>Formação em Rede:</b> as horas são a soma dos eventos em que a pessoa registrou presença.</li>' +

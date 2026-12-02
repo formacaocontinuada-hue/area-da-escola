@@ -24,15 +24,19 @@ window.EXEMPLO = {
     { id: 'g3', nome: 'Marcos Teixeira', funcao: 'Secretário escolar' }
   ],
 
-  // Servidores da escola (vêm do Quadro de servidores)
+  // Servidores da escola (vêm do Quadro de servidores).
+  // vinculo: por que a pessoa é desta escola —
+  //   'lotacao' = lotada aqui no cadastro · 'atuacao' = tem atuação aqui no cadastro (lotada em outra) · 'marcado' = a escola marcou como servidor do local
   pessoas: [
-    { id: 'p1', nome: 'Maria Aparecida Souza', cargo: 'Professora', turmas: [] },
-    { id: 'p2', nome: 'Joana Lima', cargo: 'Professora', turmas: [] },
-    { id: 'p3', nome: 'Paulo Rocha', cargo: 'Monitor', turmas: [] },
-    { id: 'p4', nome: 'Rosa Silva', cargo: 'Professora', turmas: [] },
-    { id: 'p5', nome: 'Teresa Andrade', cargo: 'Professora', turmas: [] },
-    { id: 'p6', nome: 'Luciana Prado', cargo: 'Coordenadora pedagógica', turmas: [] },
-    { id: 'p7', nome: 'Daniel Costa', cargo: 'Apoio administrativo', turmas: [] }
+    { id: 'p1', nome: 'Maria Aparecida Souza', cargo: 'Professora', turmas: [], vinculo: 'lotacao' },
+    { id: 'p2', nome: 'Joana Lima', cargo: 'Professora', turmas: [], vinculo: 'lotacao' },
+    { id: 'p3', nome: 'Paulo Rocha', cargo: 'Monitor', turmas: [], vinculo: 'lotacao' },
+    { id: 'p4', nome: 'Rosa Silva', cargo: 'Professora', turmas: [], vinculo: 'lotacao' },
+    { id: 'p5', nome: 'Teresa Andrade', cargo: 'Professora', turmas: [], vinculo: 'lotacao' },
+    { id: 'p6', nome: 'Luciana Prado', cargo: 'Coordenadora pedagógica', turmas: [], vinculo: 'lotacao' },
+    { id: 'p7', nome: 'Daniel Costa', cargo: 'Apoio administrativo', turmas: [], vinculo: 'lotacao' },
+    { id: 'p8', nome: 'Fernanda Lopes', cargo: 'Professora de Educação Física', turmas: [], vinculo: 'atuacao', lotadaEm: 'EM Vale Verde' },
+    { id: 'p9', nome: 'Renato Alves', cargo: 'Professor substituto', turmas: [], vinculo: 'marcado' }
   ],
 
   // Outros servidores da rede (a escola pode consultar certificados de qualquer servidor)
@@ -43,7 +47,10 @@ window.EXEMPLO = {
 
   // Tipos de formação (vêm das regras do ano; os nomes mudam de um ano para outro)
   formacoes: [
-    { id: 'rede', nome: 'Formação em Rede' },
+    // partes = o que aparece no verso do certificado (cada participação com data e carga).
+    // Na correção, a escola escolhe a parte certa para o verso fazer sentido.
+    { id: 'rede', nome: 'Formação em Rede', partes: ['1º encontro (março)', '2º encontro (maio)', '3º encontro (agosto)', '4º encontro (outubro)',
+      'Semana Pedagógica (janeiro)', 'Capacitação PAE (19/02)', 'Sistematização Curricular (11/03)', 'Mais Infância — Berçário e Maternal (21/10)', 'Encontro de diretores (29/10)'] },
     { id: 'centro', nome: 'Formação na Escola' },
     { id: 'programa', nome: 'Programas (Alfabetiza MT, ProLEEI)' },
     { id: 'palestra', nome: 'Palestras e Seminários' }
@@ -58,6 +65,7 @@ window.EXEMPLO = {
     { id: 'c5', p: 'p4', ano: 2026, formacao: 'rede', evento: 'Formação em Rede — Etapa 1', horas: 36, data: '01/12/2026', situacao: 'Ativo', responsavel: 'Grupo Educação Infantil I' },
     { id: 'c6', p: 'p5', ano: 2026, formacao: 'centro', evento: 'Etapa 2 — Formação no Centro de Ensino', horas: 4, data: '20/11/2026', situacao: 'Substituído', responsavel: 'Administrador do Portal' },
     { id: 'c6b', p: 'p5', ano: 2026, formacao: 'centro', evento: 'Etapa 2 — Formação no Centro de Ensino', horas: 8, data: '28/11/2026', situacao: 'Ativo', responsavel: 'Administrador do Portal' },
+    { id: 'c11', p: 'p8', ano: 2026, formacao: 'centro', evento: 'Etapa 2 — Formação no Centro de Ensino', horas: 4, data: '28/11/2026', situacao: 'Ativo', responsavel: 'Administrador do Portal' },
     { id: 'c9', p: 'p4', ano: 2026, formacao: 'programa', evento: 'ProLEEI — Leitura e Escrita na Educação Infantil', horas: 126, data: '30/11/2026', situacao: 'Ativo', responsavel: 'Grupo Educação Infantil I' },
     { id: 'c10', p: 'p1', ano: 2025, formacao: 'rede', evento: 'Formação em Rede — Etapa 1', horas: 40, data: '05/12/2025', situacao: 'Ativo', responsavel: 'Grupo Educação Infantil I' },
     { id: 'c7', p: 'r1', ano: 2026, formacao: 'palestra', evento: 'Semana Pedagógica 2026', horas: 20, data: '10/02/2026', situacao: 'Ativo', responsavel: 'Grupo Anos Iniciais I' },
@@ -79,6 +87,10 @@ window.EXEMPLO = {
     andamento: [{ nome: 'Palestra Setembro Amarelo', quando: '11/09' }, { nome: 'Seminário de Educação Infantil 2026', quando: 'agosto' }]
   },
 
+  // E-mails de contato que a escola deixou guardados para mandar certificados (ficam no cadastro do servidor, no Apps Script).
+  // Na tela aparecem escondidos. Exemplo inventado.
+  emailsSalvos: { p1: 'mariaaparecida.souza@exemplo.com' },
+
   pedidos: [
     { id: 'm1', tipo: 'corrigir', pessoa: 'Teresa Andrade', certificado: 'Etapa 2 — Formação no Centro de Ensino', motivo: 'Horas erradas', para: 'Administrador do Portal', data: '20/11/2026', situacao: 'Respondido', resposta: 'Certificado refeito com 8 horas.' },
     { id: 'm2', tipo: 'naoRecebi', pessoa: 'Daniel Costa', certificado: 'Palestra Agosto Lilás', motivo: 'Estava no evento e o certificado não saiu', para: 'Educação Especial', data: '28/11/2026', situacao: 'Em andamento', resposta: '' }
@@ -91,7 +103,8 @@ window.EXEMPLO = {
     { p: 'p4', evento: 'Mais Infância — brincadeiras de quintal', data: '2026-11-18', periodo: 'Manhã', horas: 4, quem: 'Grupo Educação Infantil I' },
     { p: 'p5', evento: 'Encontro de outubro — Berçário', data: '2026-10-21', periodo: 'Tarde', horas: 4, quem: 'Grupo Educação Infantil I' },
     { p: 'p1', evento: 'VIII Seminário de Educação Infantil', data: '2026-11-25', periodo: 'Dia todo', horas: 8, quem: 'Grupo Educação Infantil I' },
-    { p: 'p5', evento: 'VIII Seminário de Educação Infantil', data: '2026-11-25', periodo: 'Dia todo', horas: 8, quem: 'Grupo Educação Infantil I' }
+    { p: 'p5', evento: 'VIII Seminário de Educação Infantil', data: '2026-11-25', periodo: 'Dia todo', horas: 8, quem: 'Grupo Educação Infantil I' },
+    { p: 'p8', evento: 'Encontro de outubro — Educação Física', data: '2026-10-23', periodo: 'Manhã', horas: 4, quem: 'Grupo Anos Iniciais I' }
   ],
 
   // Regras do ano (vêm da Área do Administrador): o nome e a carga mudam a cada ano
@@ -101,7 +114,7 @@ window.EXEMPLO = {
   turmas: [{ id: 'ts', nome: 'Formação na escola', programa: 'Formação na Escola', formador: 'g2' }],
   encontros: [
     { id: 'e0', turma: 'ts', titulo: 'Planejamento do 2º semestre', data: '2026-08-05', inicio: '07:00', fim: '11:00', modo: 'Presencial', local: 'Sala dos professores',
-      presentes: [{ p: 'p1', hora: '07:02', como: 'QR' }, { p: 'p2', hora: '07:05', como: 'QR' }, { p: 'p4', hora: '07:10', como: 'Lista assinada' }, { p: 'p5', hora: '07:00', como: 'Lançada pela escola' }],
+      presentes: [{ p: 'p1', hora: '07:02', como: 'QR' }, { p: 'p2', hora: '07:05', como: 'QR' }, { p: 'p4', hora: '07:10', como: 'Lista assinada' }, { p: 'p5', hora: '07:00', como: 'Lançada pela escola' }, { p: 'p8', hora: '07:03', como: 'QR' }, { p: 'p9', hora: '07:08', como: 'QR' }],
       relatorio: { feito: true } },
     { id: 'e3', turma: 'ts', titulo: 'Avaliação na Educação Infantil', data: '2026-11-19', inicio: '13:00', fim: '17:00', modo: 'Presencial', local: 'Sala dos professores',
       presentes: [{ p: 'p1', hora: '13:04', como: 'QR' }, { p: 'p5', hora: '13:06', como: 'QR' }], relatorio: null },
@@ -110,7 +123,6 @@ window.EXEMPLO = {
   eventos: [],
 
   calendario: [
-    { data: '2026-12-11', o: 'Formação na escola: fechamento do ano', tipo: 'Formação' },
     { data: '2026-12-18', o: 'Último dia letivo', tipo: 'Letivo' },
     { data: '2026-12-21', o: 'Início do recesso escolar', tipo: 'Recesso' },
     { data: '2027-02-02', o: 'Semana pedagógica', tipo: 'Formação' },

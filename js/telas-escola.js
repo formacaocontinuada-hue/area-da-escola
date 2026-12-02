@@ -235,13 +235,16 @@
       acoes(QUADRO ? '<a class="button button-primary" href="' + QUADRO + '" target="_blank" rel="noopener">Abrir o Nosso quadro</a>' : botao('teste', 'Abrir o Nosso quadro', 'button-primary', ' data-t="quadro"')) + '</section>'
   });
 
-  /* ========== CALENDÁRIO E HORÁRIO ========== */
-  AF.TELAS.calendario = () => ({
-    titulo: 'Calendário e horário', lugar: 'calendario', caminho: [['Calendário e horário']],
-    html: guia('calendario', 'O <b>calendário da rede</b> com o que importa para a escola, e o horário da escola.') +
-      painel('Calendário escolar', 'Próximas datas', lista(D.calendario.filter((c) => c.data >= AF.hoje()).map((c) => linha('', '', c.o, esc(AF.dataBR(c.data, true)), pill(c.tipo === 'Recesso' ? 'pill-muted' : (c.tipo === 'Formação' ? 'pill-info' : 'pill-ok'), c.tipo))))) +
-      '<div class="tool-grid">' + cartao('#/calendario', 'prazo', 'Horário escolar', 'Turmas e componentes da escola. Chega quando ligarmos o sistema de horário.') + '</div>'
-  });
+  /* ========== CALENDÁRIO E PLANNER (tela em agenda.js, igual à do Formador) ========== */
+  AF.agendaChave = () => 'ae-' + (AF.acesso ? AF.acesso.escola : '');
+  AF.agendaFontes = () => D.calendario.map((c) => ({ data: c.data, titulo: c.o, tipo: c.tipo }))
+    .concat(D.encontros.map((e) => ({ data: e.data, inicio: e.inicio, fim: e.fim, titulo: FES().nome + ': ' + e.titulo, tipo: 'Encontro', onde: e.local, href: '#/encontro/' + e.id })));
+  AF.agendaTarefasIniciais = () => [
+    { texto: 'Revisar o Nosso quadro (a cada 2 meses)', data: '2026-12-15' },
+    { texto: 'Conferir o relatório da escola antes do recesso', data: '2026-12-18' },
+    { texto: 'Responder os pedidos de correção em andamento', data: '' }
+  ];
+  AF.agendaExtra = () => '<div class="tool-grid">' + cartao('#/calendario', 'prazo', 'Horário escolar', 'Turmas e componentes da escola. Chega quando ligarmos o sistema de horário.') + '</div>';
 
   /* ========== EQUIPE GESTORA ========== */
   AF.TELAS.equipe = () => ({

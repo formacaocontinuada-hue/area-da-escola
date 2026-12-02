@@ -14,7 +14,11 @@
   AF.usuario = AF.acesso ? AF.ler('ae-usuario') : null;
   if (AF.usuario && !D.equipe.some((f) => f.id === AF.usuario.id)) AF.usuario = null;
 
-  const RODAPE = '<footer class="site-footer"><strong>Portal SEMEC</strong><span>Secretaria Municipal de Educação de Tangará da Serra</span></footer>';
+  // Privacidade e Acessibilidade ficam só no rodapé (não no menu)
+  const CENTRAL = 'https://formacaocontinuada-hue.github.io/central-certificados-semec/';
+  const LINKS_RODAPE = '<nav aria-label="Rodapé"><a href="' + CENTRAL + 'politica-privacidade.html">Política de Privacidade</a><a href="' + CENTRAL + 'acessibilidade.html">Acessibilidade</a></nav>';
+  const RODAPE = '<footer class="site-footer"><strong>Portal SEMEC</strong><span>Secretaria Municipal de Educação de Tangará da Serra</span>' + LINKS_RODAPE + '</footer>';
+  const RODAPE_ENTRADA = '<footer class="site-footer af-rodape-entrada"><span>Portal SEMEC — Secretaria Municipal de Educação de Tangará da Serra</span>' + LINKS_RODAPE + '</footer>';
 
   function rota() {
     const partes = (location.hash || '#/inicio').replace(/^#\/?/, '').split('/').filter(Boolean);
@@ -35,7 +39,7 @@
     $('topo').hidden = entrada;
     $('conteudo').className = entrada ? 'auth-main' : 'main';
     if (entrada) {
-      $('tela').className = ''; $('tela').innerHTML = t.html;
+      $('tela').className = ''; $('tela').innerHTML = t.html + RODAPE_ENTRADA;
     } else {
       $('tela').className = 'content';
       const caminho = '<nav class="af-caminho" aria-label="Você está em">' +
@@ -107,6 +111,7 @@
     if (el.dataset.mascara && AF.MASCARAS && AF.MASCARAS[el.dataset.mascara]) el.value = AF.MASCARAS[el.dataset.mascara](el.value);
   });
   document.addEventListener('change', (ev) => {
+    if (ev.target.dataset && ev.target.dataset.escolherCert && AF.MUDANCAS.escolherCert) { AF.MUDANCAS.escolherCert(ev.target); return; }
     const fn = ev.target.dataset && AF.MUDANCAS[ev.target.dataset.muda];
     if (fn) fn(ev.target);
   });

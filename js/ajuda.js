@@ -13,6 +13,10 @@
   const PERGUNTAS = [
     { id: 'cert', p: 'Como vejo os certificados de um servidor?', lugares: ['inicio', 'certificados'], chaves: 'certificado ver baixar abrir procurar servidor',
       r: '<ol><li>Toque em <b>Consultar certificados</b>. Já aparecem os da sua escola.</li><li>Para outro servidor, digite pelo menos 3 letras do nome. Use os filtros de ano, formação e situação.</li><li>Escolha <b>Abrir</b>, <b>Baixar</b> ou <b>Enviar por e-mail</b>.</li></ol><p>O CPF nunca aparece.</p>', ir: '#/certificados' },
+    { id: 'email', p: 'Como mando o certificado por e-mail?', lugares: ['certificados'], chaves: 'email e-mail enviar mandar certificado servidor guardar',
+      r: '<ol><li>Em <b>Consultar certificados</b>, abra o nome da pessoa.</li><li>Marque os certificados (ou não marque nenhum) e toque em <b>Enviar por e-mail</b>.</li><li>Digite o e-mail, confirme que é da pessoa e escolha <b>os marcados</b> ou <b>todos</b>.</li></ol><p>Dá para deixar o e-mail guardado para a próxima vez.</p>', ir: '#/certificados' },
+    { id: 'agenda', p: 'Como uso o calendário e o planner?', lugares: ['calendario', 'inicio'], chaves: 'calendario agenda planner tarefa google datas pdf lembrete',
+      r: '<p>Em <b>Calendário e planner</b> ficam as datas que vêm e o calendário escolar em PDF. Toque em <b>Pôr no Google Agenda</b> para guardar uma data. No planner, escreva a tarefa da equipe e marque quando fizer.</p>', ir: '#/calendario' },
     { id: 'correcao', p: 'O certificado está errado. O que faço?', lugares: ['certificados', 'pedidos'], chaves: 'correcao corrigir errado horas nome falta certificado pedido',
       r: '<ol><li>Em <b>Consultar certificados</b>, procure a pessoa.</li><li>No certificado, toque em <b>Corrigir</b> e escolha o que está errado.</li><li>Envie. O pedido vai direto para quem fez a formação.</li></ol><p>A resposta aparece em <b>Pedidos de correção</b>.</p>', ir: '#/certificados' },
     { id: 'naorecebi', p: 'A pessoa participou e não recebeu o certificado', lugares: ['inicio', 'certificados', 'eventos', 'pedidos'], chaves: 'participou nao recebeu nao saiu certificado sumiu nao aparece evento',

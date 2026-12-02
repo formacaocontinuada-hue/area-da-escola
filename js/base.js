@@ -65,7 +65,7 @@ window.AF = (function () {
     const b = (x) => x.href ? '<a class="af-cl-btn" href="' + x.href + '">' + esc(x.txt) + '</a>'
       : '<button class="af-cl-btn" type="button" data-acao="' + x.acao + '"' + (x.extra || '') + (x.desligado ? ' disabled' : '') + '>' + esc(x.txt) + '</button>';
     return '<article class="af-cl' + (o.escolher || o.caixa ? '' : ' sem-caixa') + '">' +
-      (o.escolher ? '<div class="af-cl-pick"><input type="checkbox" data-escolher-cert="' + esc(o.escolher) + '" aria-label="Selecionar para envio por e-mail: ' + esc(o.titulo) + '"></div>' : (o.caixa ? '<div class="af-cl-pick"></div>' : '')) +
+      (o.escolher ? '<div class="af-cl-pick"><input type="checkbox" data-escolher-cert="' + esc(o.escolher) + '"' + (o.marcado ? ' checked' : '') + ' aria-label="Selecionar para envio por e-mail: ' + esc(o.titulo) + '"></div>' : (o.caixa ? '<div class="af-cl-pick"></div>' : '')) +
       '<div class="af-cl-info"><h4>' + esc(o.titulo) + (o.selo ? ' <span class="af-cl-selo">' + esc(o.selo) + '</span>' : '') + '</h4>' +
       (o.meta ? '<p class="af-cl-meta">' + esc(o.meta) + '</p>' : '') + '</div>' +
       '<div class="af-cl-acoes">' + (o.botoes || []).map(b).join('') + '</div></article>';
