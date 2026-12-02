@@ -63,7 +63,7 @@
       '<button class="af-ag-tirar" type="button" data-acao="tirarTarefa" data-id="' + esc(t.id) + '" aria-label="Apagar a tarefa: ' + esc(t.texto) + '">×</button></div>';
     return {
       titulo: 'Calendário e planner', lugar: 'calendario', caminho: [['Calendário e planner']],
-      html: guia('calendario', 'Aqui ficam as <b>datas que vêm</b> e o seu <b>planner</b>. Toque em <b>Pôr no Google Agenda</b> para guardar uma data na sua agenda do Google.') +
+      html: guia('calendario-planner', 'Aqui ficam as <b>datas que vêm</b> e o seu <b>planner</b>. Toque em <b>Pôr no Google Agenda</b> para guardar uma data na sua agenda do Google.') +
         '<div class="tool-grid">' +
           '<a class="tool-card" href="' + AF.PORTAL + 'calendario.html" target="_blank" rel="noopener"><img class="tool-card-icon" src="' + AF.mascote('documentos') + '" alt="" width="88" height="88"><strong>Calendário escolar em PDF</strong><small>O calendário oficial do ano letivo. Abre em outra aba.</small></a>' +
           '<button class="tool-card" type="button" data-acao="seguirAgenda"><img class="tool-card-icon" src="' + AF.mascote('comunicado') + '" alt="" width="88" height="88"><strong>Seguir no Google Agenda</strong><small>As datas da rede aparecendo sozinhas na sua agenda.</small></button>' +

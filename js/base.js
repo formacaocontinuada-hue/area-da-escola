@@ -18,7 +18,17 @@ window.AF = (function () {
 
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const iniciais = (n) => String(n).split(/\s+/).filter((w) => w.length > 2).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
-  const mascote = (fig) => (PROPRIAS.includes(fig) ? 'assets/mascote/' : PORTAL + 'assets/mascote/') + 'tangara-' + fig + '.webp';
+  // Artes novas do Tangará (mais caprichadas): o nome antigo passa a usar a arte nova
+  const NOVAS = {
+    calendario: 'calendario-escolar-01', prazo: 'calendario-escolar-04', 'calendario-planner': 'calendario-escolar-03',
+    certificados: 'central-certificados-01', 'certificados-emitido': 'central-certificados-02', 'certificados-gerados': 'gerador-certificados-01',
+    relatorios: 'em-dados-04', historico: 'em-dados-01', comunicado: 'comunicados', documentos: 'arquivo-certificados',
+    presenca: 'certificados-frequencia', 'sem-resultados': 'quadro-servidores-05', quadro: 'quadro-servidores-01', inscricao: 'quadro-servidores-02'
+  };
+  const NOVAS_ARQ = Object.values(NOVAS).concat(['gerador-certificados-02', 'gerador-certificados-03', 'gerador-certificados-04', 'gerador-certificados-05',
+    'central-certificados-03', 'central-certificados-04', 'central-certificados-05', 'central-certificados-06', 'calendario-escolar-02', 'calendario-escolar-05',
+    'calendario-escolar-06', 'calendario-escolar-07', 'quadro-servidores-03', 'quadro-servidores-04', 'quadro-servidores-06', 'em-dados-02', 'em-dados-03']);
+  const mascote = (fig) => { const f = NOVAS[fig] || fig; return (PROPRIAS.includes(f) || NOVAS_ARQ.includes(f) ? 'assets/mascote/' : PORTAL + 'assets/mascote/') + 'tangara-' + f + '.webp'; };
   const DIAS = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
   function dataBR(iso, comDia) {
     if (!iso) return '';
