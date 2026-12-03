@@ -120,7 +120,7 @@
   /* ---------- dados → telas ---------- */
   function aplicar(r) {
     ['ano', 'escola', 'equipe', 'pessoas', 'rede', 'formacoes', 'certificados', 'eventosCert', 'emailsSalvos', 'pedidos', 'pedidosMaterial',
-      'presencasRede', 'regras', 'turmas', 'encontros', 'eventos', 'calendario', 'registro'].forEach((k) => { if (r[k] !== undefined) D[k] = r[k]; });
+      'presencasRede', 'regras', 'turmas', 'encontros', 'eventos', 'calendario', 'registro', 'partes', 'externos'].forEach((k) => { if (r[k] !== undefined) D[k] = r[k]; });
     D.registro = (D.registro || []).map((x) => ({ quando: x.quando, quem: x.quem, oque: x.oque }));
     fotografar();
     if (AF.estado.cert) AF.estado.cert.ano = [...new Set(D.certificados.map((c) => c.ano))].sort().reverse()[0] || D.ano;
@@ -226,8 +226,8 @@
     if (C.motivo === 'Nome errado' && !v('cNome')) { AF.aviso('Escreva o nome correto.'); return; }
     if (C.motivo === 'Horas erradas' && !v('cHoras')) { AF.aviso('Escreva a carga horária certa.'); return; }
     if (C.motivo === 'Outro motivo' && !v('cDetalhe')) { AF.aviso('Explique o que está errado.'); return; }
-    const partes = (D.formacoes.find((f) => f.id === c.formacao) || {}).partes || [];
-    if (C.motivo !== 'Nome errado' && C.motivo !== 'Outro motivo' && partes.length && !v('cParte')) { AF.aviso('Escolha em qual evento foi.'); return; }
+    if (C.motivo === 'Falta um encontro ou evento' && !v('cParte')) { AF.aviso('Diga qual encontro ou evento está faltando.'); return; }
+    if (C.motivo === 'Horas erradas' && c.partes === 'etapa1' && !v('cParte')) { AF.aviso('Escolha em qual evento foi.'); return; }
     AF.api('escola.pedido', { tipo: 'corrigir', idCertificado: c.id, motivo: C.motivo, parte: v('cParte'), nomeCorreto: v('cNome'), horas: v('cHoras'), detalhe: v('cDetalhe') }, 'Enviando o pedido…')
       .then((r) => { D.pedidos = r.pedidos; AF.estado.corrigir = null; AF.aviso('Pedido ' + r.protocolo + ' enviado para ' + r.para + '.'); location.hash = '#/pedidos'; }, falhou);
   };
@@ -239,6 +239,16 @@
     const cpf = v('pCpf'); $('pCpf').value = ''; // o CPF vai só para a planilha restrita de pedidos
     AF.api('escola.pedido', { tipo: 'naoRecebi', evento: v('pEvento'), parte: v('pParte'), nomeCompleto: v('pNome'), cpf, horas: v('pHoras'), detalhe: v('pDetalhe') }, 'Enviando o pedido…')
       .then((r) => { D.pedidos = r.pedidos; AF.estado.novoPedido = { formacao: '', evento: '' }; AF.estado.pedidosFiltro = 'andamento'; AF.aviso('Pedido ' + r.protocolo + ' enviado para ' + r.para + '.'); location.hash = '#/pedidos'; }, falhou);
+  };
+
+  /* ---------- conferência de presença (lista anexada) ---------- */
+  AF.ACOES.cfEnviar = () => {
+    const P = AF.conferenciaPronta(); if (!P) return;
+    AF.api('escola.conferencia', P, 'Enviando a lista…').then((r) => {
+      D.pedidos = r.pedidos; AF.estado.conf = { evento: '', parte: '', marcados: {}, outros: [], anexo: null, termo: '' }; AF.estado.pedidosFiltro = 'andamento';
+      AF.aviso('Conferência ' + r.lote + ' enviada para ' + r.para + ': ' + r.criados + ' pedido(s).' + (r.pulados.length ? ' Já tinham pedido aberto: ' + r.pulados.join(', ') + '.' : ''));
+      location.hash = '#/pedidos';
+    }, falhou);
   };
 
   /* ---------- presença pelo QR da carteira (câmera) ---------- */

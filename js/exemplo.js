@@ -87,6 +87,12 @@ window.EXEMPLO = {
     andamento: [{ nome: 'Palestra Setembro Amarelo', quando: '11/09' }, { nome: 'Seminário de Educação Infantil 2026', quando: 'agosto' }]
   },
 
+  // Certificados que a SEMEC não emite (aviso em vermelho). No Portal, vem da aba CERTIFICADOS_EXTERNOS.
+  externos: [
+    { evento: 'Seminário da Educação Especial (30/04/2026, manhã)', quem: 'SEBRAE', como: 'O certificado foi gerado por quem promoveu o seminário.' },
+    { evento: 'Cursos da plataforma AVAMEC', quem: 'MEC', como: 'O certificado sai na própria plataforma.' }
+  ],
+
   // E-mails de contato que a escola deixou guardados para mandar certificados (ficam no cadastro do servidor, no Apps Script).
   // Na tela aparecem escondidos. Exemplo inventado.
   emailsSalvos: { p1: 'mariaaparecida.souza@exemplo.com' },

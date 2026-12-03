@@ -25,6 +25,14 @@
       r: '<ol><li>Em <b>Consultar certificados</b>, procure a pessoa.</li><li>No certificado, toque em <b>Corrigir</b> e escolha o que está errado.</li><li>Envie. O pedido vai direto para quem fez a formação.</li></ol><p>A resposta aparece em <b>Pedidos de correção</b>.</p>', ir: '#/certificados' },
     { id: 'naorecebi', p: 'A pessoa participou e não recebeu o certificado', lugares: ['inicio', 'certificados', 'eventos', 'pedidos'], chaves: 'participou nao recebeu nao saiu certificado sumiu nao aparece evento',
       r: '<ol><li>Veja em <b>Eventos com certificado</b> se o evento já teve certificado. Muitos entram no certificado da Formação em Rede.</li><li>Se o certificado já saiu e o nome não aparece, faça o pedido <b>"participou e não recebeu"</b> em Pedidos de correção.</li></ol>', ir: '#/eventos' },
+    { id: 'faltaenc', p: 'Falta um encontro no certificado', lugares: ['certificados', 'pedidos'], chaves: 'falta encontro evento verso faltando incluir presenca certificado incompleto horas',
+      r: '<ol><li>Em <b>Consultar certificados</b>, procure a pessoa e toque em <b>Corrigir</b>.</li><li>Escolha <b>Falta um encontro ou evento</b> e diga <b>qual</b> encontro está faltando.</li><li>Envie. A ilha que fez o evento inclui a presença e o certificado sai de novo, com o verso certo.</li></ol>', ir: '#/certificados' },
+    { id: 'conferencia', p: 'Várias pessoas participaram e o certificado não saiu', lugares: ['inicio', 'certificados', 'eventos', 'pedidos', 'conferencia'], chaves: 'conferencia presenca lista assinada varias pessoas nao saiu gerar certificado faltando anexar',
+      r: '<ol><li>Abra <b>Conferência de presença</b>.</li><li>Escolha o evento e anexe a <b>lista assinada</b> (foto ou PDF).</li><li>Marque quem participou e envie.</li></ol><p>Quem fez o evento confere a lista e gera os certificados. A resposta aparece em <b>Pedidos de correção</b>.</p>', ir: '#/conferencia' },
+    { id: 'externos', p: 'O certificado é de outra instituição', lugares: ['certificados', 'eventos', 'pedidos', 'conferencia'], chaves: 'outra instituicao seduc mec avamec universidade sebrae externo curso nao emitido semec',
+      r: '<p>Cursos e eventos de <b>outras instituições</b> (SEDUC-MT, MEC/AVAMEC, universidades, SEBRAE e outras) têm o certificado emitido por quem promoveu. A SEMEC não gera nem corrige esses certificados: procure a instituição.</p><p>A lista dos que já sabemos fica em <b>Eventos com certificado</b>.</p>', ir: '#/eventos' },
+    { id: 'evento', p: 'Este evento tem certificado?', lugares: ['inicio', 'eventos', 'certificados', 'pedidos'], chaves: 'evento tem certificado palestra seminario encontro saiu procurar',
+      r: '<p>Escreva aqui embaixo o <b>nome do evento</b> (ou parte dele) e, se souber, a data. Eu procuro e digo se tem certificado próprio, se entra no certificado da Etapa I ou se é de outra instituição.</p>' },
     { id: 'relescola', p: 'Como confiro a lista da escola com o certificado?', lugares: ['inicio', 'relatorio', 'certificados'], chaves: 'relatorio escola lista conferir imprimir pdf horas aviso',
       r: '<p>Abra o <b>Relatório da escola</b>. Ele mostra cada encontro (✓ ou –), as horas da lista e as horas do certificado. Use <b>Só quem tem aviso</b> para ver o que precisa de atenção, e <b>Imprimir ou salvar em PDF</b>.</p>', ir: '#/relatorio-escola' },
     { id: 'ponto', p: 'Como vejo quem esteve em formação (ponto)?', lugares: ['inicio', 'formacao'], chaves: 'ponto presenca formacao falta justificar mes evento esteve professor',
@@ -55,6 +63,22 @@
     }).filter((x) => x.pontos > 0).sort((a, b) => b.pontos - a.pontos).slice(0, 3).map((x) => x.q);
   }
 
+  /* Procurar eventos (os dados vêm da Área da Escola: eventos com certificado, Etapa I e outras instituições) */
+  function procurarEventos(texto) {
+    const D = AF.D; const E = D.eventosCert || { gerados: [], semProprio: [] };
+    const palavras = tirarAcentos(texto).split(/[^a-z0-9/]+/).filter((w) => w.length > 2 && !['tem', 'certificado', 'evento', 'que', 'saiu', 'para', 'dos', 'das', 'com'].includes(w));
+    if (!palavras.length) return [];
+    const itens = E.gerados.map((g) => ({ nome: g.nome, txt: '<b>Tem certificado próprio.</b> ' + esc(g.info || '') + ' Quem responde: ' + esc(g.responsavel) + '.', ir: '#/eventos' }))
+      .concat((E.semProprio || []).map((x) => ({ nome: x, txt: '<b>Entra no certificado da Etapa I</b> (Formação em Rede), no verso, com a data e a carga.', ir: '#/certificados' })))
+      .concat((D.externos || []).map((x) => ({ nome: x.evento, txt: '<b style="color:#b71c1c">Não é emitido pela SEMEC.</b> Quem emite: ' + esc(x.quem) + '. ' + esc(x.como || ''), ir: '#/eventos' })));
+    return itens.map((it) => ({ it, pontos: palavras.reduce((s, w) => s + (tirarAcentos(it.nome).includes(w) ? 1 : 0), 0) }))
+      .filter((x) => x.pontos > 0).sort((a, b) => b.pontos - a.pontos).slice(0, 4).map((x) => x.it);
+  }
+  function respostaEventos(lista) {
+    return 'Achei estes eventos:<ul class="af-ajuda-eventos">' + lista.map((x) => '<li><b>' + esc(x.nome) + '</b><br>' + x.txt + '</li>').join('') + '</ul>' +
+      '<p class="af-msg-mais">Participou e não saiu? <a href="#/conferencia" data-ir>Conferência de presença ›</a></p>';
+  }
+
   /* Montagem */
   const botao = document.createElement('button');
   botao.className = 'af-robo'; botao.type = 'button'; botao.setAttribute('aria-expanded', 'false'); botao.setAttribute('aria-controls', 'afAjuda');
@@ -81,8 +105,8 @@
           : '<div class="af-msg tangara"><img src="' + mascote('ajuda') + '" alt=""><div>' + m.html + '</div></div>').join('') +
       '</div>' +
       '<form class="af-ajuda-form"><label class="sr-only" for="afPergunta">Escreva sua dúvida</label>' +
-      '<input id="afPergunta" type="text" autocomplete="off" placeholder="Escreva sua dúvida…"><button type="submit">Enviar</button></form>' +
-      '<p class="af-ajuda-todas"><button type="button" data-todas>Ver todas as dúvidas</button> · <a href="' + CONTATO + '">Falar com uma pessoa</a></p>';
+      '<input id="afPergunta" type="text" autocomplete="off" placeholder="Escreva sua dúvida ou o nome de um evento…"><button type="submit">Enviar</button></form>' +
+      '<p class="af-ajuda-todas"><button type="button" data-pergunta="evento">Procurar um evento</button> · <button type="button" data-todas>Ver todas as dúvidas</button> · <a href="' + CONTATO + '">Falar com uma pessoa</a></p>';
     const corpo = document.getElementById('afAjudaCorpo'); corpo.scrollTop = corpo.scrollHeight;
   }
   function responder(q) {
@@ -105,8 +129,11 @@
     ev.preventDefault();
     const campo = document.getElementById('afPergunta'); const t = campo.value.trim(); if (!t) return;
     const achou = procurar(t);
+    const eventos = procurarEventos(t);
     conversa.push({ quem: 'eu', html: t });
-    if (achou.length) {
+    if (eventos.length && (!achou.length || eventos.length && /evento|palestra|semin|encontro|forma|\d{2}\//i.test(t) || achou[0].id === 'evento')) {
+      conversa.push({ quem: 'tangara', html: respostaEventos(eventos) + (achou.length && achou[0].id !== 'evento' ? '<p class="af-msg-mais">Ou era isto?</p>' + sugestoes(achou.slice(0, 2)) : '') });
+    } else if (achou.length) {
       const q = achou[0];
       conversa.push({ quem: 'tangara', html: q.r + (q.ir ? '<a class="af-msg-ir" href="' + q.ir + '" data-ir>Me leve lá ›</a>' : '') +
         (achou.length > 1 ? '<p class="af-msg-mais">Era outra coisa?</p>' + sugestoes(achou.slice(1)) : '') });
