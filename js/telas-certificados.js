@@ -29,6 +29,31 @@
       (lista.length && !curto ? '<ul>' + lista.map((x) => '<li><b>' + esc(x.evento) + '</b> — emitido por ' + esc(x.quem) + (x.como ? '. ' + esc(x.como) : '') + '</li>').join('') + '</ul>' : '') +
       (curto ? '<p><a href="#/eventos">Ver a lista</a></p>' : '') + '</section>';
   };
+  /* Quem da escola esteve num evento de outra instituição (ex.: SEBRAE 30/04 manhã) e para qual e-mail foi o certificado */
+  const EXT = () => D.externosPessoas || [];
+  const extDe = (pid) => EXT().filter((x) => x.p === pid);
+  const linhaExt = (x, comNome) => '<li data-busca="' + esc(((pessoaQualquer(x.p) || {}).nome || '').toLowerCase()) + '">' +
+    (comNome ? '<b>' + esc((pessoaQualquer(x.p) || {}).nome || '') + '</b> — ' : '<b>' + esc(x.evento) + '</b> — ') +
+    'certificado emitido pelo <b>' + esc(x.quem) + '</b>' + (x.email ? ' e enviado para <b>' + esc(x.email) + '</b> (o e-mail usado na inscrição)' : '') + '.</li>';
+  AF.blocoExternosPessoa = (pid) => {
+    const l = extDe(pid);
+    return l.length ? '<section class="af-aviso-vermelho" role="note"><p class="kicker">Certificado de outra instituição</p>' +
+      '<ul>' + l.map((x) => linhaExt(x, false)).join('') + '</ul>' +
+      '<p>A SEMEC não emite nem reenvia esse certificado. Peça para a pessoa procurar no e-mail (inclusive no spam e em "Promoções"). Se não achar, ela deve falar com o ' + esc(l[0].quem) + '.</p></section>' : '';
+  };
+  const blocoExternosEscola = () => {
+    const ev = [...new Set(EXT().map((x) => x.evento))];
+    return ev.map((nome) => {
+      const l = EXT().filter((x) => x.evento === nome && pessoaQualquer(x.p))
+        .sort((a, b) => pessoaQualquer(a.p).nome.localeCompare(pessoaQualquer(b.p).nome));
+      return painel('Quem da escola esteve lá', esc(nome) + ' · ' + l.length + (l.length === 1 ? ' pessoa' : ' pessoas'),
+        '<p>Presença pelo check-in na inscrição do ' + esc(l[0] ? l[0].quem : '') + '. O certificado foi enviado pelo ' + esc(l[0] ? l[0].quem : '') +
+        ' para o e-mail que cada pessoa usou na inscrição. <b>A SEMEC não emite nem reenvia.</b></p>' +
+        '<label class="af-busca"><span class="sr-only">Procurar nome</span><input type="search" data-filtra="ext_' + AF_slug(nome) + '" placeholder="Procurar pelo nome" autocomplete="off"></label>' +
+        '<ul class="af-construcao" id="ext_' + AF_slug(nome) + '">' + l.map((x) => linhaExt(x, true)).join('') + '</ul>');
+    }).join('');
+  };
+  const AF_slug = (t) => String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').slice(0, 40);
   const todos = () => D.pessoas.map((p) => ({ ...p, escola: D.escola, daqui: true })).concat(D.rede.map((r) => ({ ...r, daqui: false })));
   const pessoaQualquer = (id) => todos().find((x) => x.id === id);
   const corSit = (s) => s === 'Ativo' ? 'pill-ok' : (s === 'Substituído' ? 'pill-waiting' : 'pill-muted');
@@ -152,6 +177,12 @@
         '<div class="af-pc-cabeca"><div><p class="kicker">' + esc(termo.length >= 3 ? 'Resultado da pesquisa' : D.escola) + '</p><h2>' + (termo.length >= 3 ? 'Certificados encontrados' : 'Certificados da escola') + '</h2></div>' +
           '<span>' + achados.length + (achados.length === 1 ? ' certificado' : ' certificados') + ' · toque no nome para abrir</span></div>' +
         (achados.length ? agrupar(achados, termo.length >= 3, F.ano) : guia('sem-resultados', 'Nenhum certificado encontrado. Confira o nome ou mude os filtros.')) +
+        (termo.length >= 3 ? (() => {
+          const l = EXT().filter((x) => (pessoaQualquer(x.p) || { nome: '' }).nome.toLowerCase().includes(termo));
+          return l.length ? '<section class="af-aviso-vermelho" role="note"><p class="kicker">Certificado de outra instituição</p><h2>Também esteve em evento que a SEMEC não certifica</h2>' +
+            '<ul>' + l.map((x) => linhaExt(x, true).replace('</b> — ', '</b> — ' + esc(x.evento) + ': ')).join('') + '</ul>' +
+            '<p>Peça para a pessoa procurar no e-mail (inclusive no spam). A SEMEC não reenvia.</p></section>' : '';
+        })() : '') +
         '<p class="af-quando">A pessoa participou e não aparece? Veja os <a href="#/eventos">eventos com certificado</a> e o que fazer.</p>' +
         AF.avisoExternos(true)
     };
@@ -170,6 +201,7 @@
     return {
       titulo: p.nome.split(' ')[0], lugar: 'certificados', caminho: [['Consultar certificados', '#/certificados'], [p.nome]],
       html: guia('certificados-emitido', 'Todos os certificados de <b>' + esc(p.nome) + '</b>, ano por ano.') +
+        AF.blocoExternosPessoa(p.id) +
         (anos().map((a) => { const doAno = certs.filter((c) => c.ano === a); return doAno.length ? '<p class="af-titulo-secao">Certificados de ' + a + '</p>' + cartaoPessoa(p.id, doAno, true, a) : ''; }).join('') ||
           guia('certificados-emitido', 'Nenhum certificado ainda. Sem presença registrada, não há certificado. <a href="#/eventos">Veja os eventos com certificado</a>.'))
     };
@@ -281,7 +313,7 @@
     return {
       titulo: 'Eventos com certificado', lugar: 'eventos', caminho: [['Eventos com certificado']],
       html: guia('pensando', 'A pessoa participou e não recebeu? Antes de pedir, veja aqui se o evento <b>já teve certificado</b> e por que o nome pode não aparecer.') +
-        AF.avisoExternos() +
+        AF.avisoExternos() + blocoExternosEscola() +
         painel('Passo a passo', 'Como verificar um certificado', '<ol class="af-passo-a-passo">' +
           '<li>Veja se o evento está na lista abaixo. Se não estiver, o certificado ainda não saiu.</li>' +
           '<li>Muitos eventos <b>não têm certificado próprio</b>: entram no certificado da Formação em Rede. Procure esse certificado da pessoa.</li>' +

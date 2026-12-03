@@ -120,7 +120,7 @@
   /* ---------- dados → telas ---------- */
   function aplicar(r) {
     ['ano', 'escola', 'equipe', 'pessoas', 'rede', 'formacoes', 'certificados', 'eventosCert', 'emailsSalvos', 'pedidos', 'pedidosMaterial',
-      'presencasRede', 'regras', 'turmas', 'encontros', 'eventos', 'calendario', 'registro', 'partes', 'externos'].forEach((k) => { if (r[k] !== undefined) D[k] = r[k]; });
+      'presencasRede', 'regras', 'turmas', 'encontros', 'eventos', 'calendario', 'registro', 'partes', 'externos', 'externosPessoas'].forEach((k) => { if (r[k] !== undefined) D[k] = r[k]; });
     D.registro = (D.registro || []).map((x) => ({ quando: x.quando, quem: x.quem, oque: x.oque }));
     fotografar();
     if (AF.estado.cert) AF.estado.cert.ano = [...new Set(D.certificados.map((c) => c.ano))].sort().reverse()[0] || D.ano;

@@ -93,6 +93,12 @@ window.EXEMPLO = {
     { evento: 'Cursos da plataforma AVAMEC', quem: 'MEC', como: 'O certificado sai na própria plataforma.' }
   ],
 
+  // Quem da escola esteve num evento de outra instituição (check-in do SEBRAE). E-mail já escondido. Exemplo inventado.
+  externosPessoas: [
+    { p: 'p1', evento: 'Seminário da Educação Especial — 30/04/2026, manhã', quem: 'SEBRAE', email: 'ma•••••@exemplo.com' },
+    { p: 'p2', evento: 'Seminário da Educação Especial — 30/04/2026, manhã', quem: 'SEBRAE', email: 'jo•••••@exemplo.com' }
+  ],
+
   // E-mails de contato que a escola deixou guardados para mandar certificados (ficam no cadastro do servidor, no Apps Script).
   // Na tela aparecem escondidos. Exemplo inventado.
   emailsSalvos: { p1: 'mariaaparecida.souza@exemplo.com' },
