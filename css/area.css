@@ -392,3 +392,5 @@ button.tool-card { font: inherit; text-align: inherit; cursor: pointer; width: 1
 .af-conf-lista { display: grid; gap: 6px; max-height: 360px; overflow: auto; padding: 4px 2px; margin: 8px 0; }
 .af-conf-lista .check { padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface, #fff); }
 .af-ajuda-eventos { margin: 6px 0; padding-left: 18px; display: grid; gap: 6px; }
+.af-caixa-dica { margin: 4px 0 14px; padding: 12px 14px; border-radius: 12px; background: #f2f7fb; border: 1px solid #d6e4f0; }
+.af-caixa-dica p { margin: 0 0 8px; }

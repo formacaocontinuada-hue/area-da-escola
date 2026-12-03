@@ -103,6 +103,12 @@
     const nomeMes = (m) => NOMES[Number(m.slice(5)) - 1] + ' de ' + m.slice(0, 4);
     const doMes = D.presencasRede.filter((x) => x.data.startsWith(mes)).sort((a, b) => a.data.localeCompare(b.data));
     const comPresenca = new Set(doMes.map((x) => x.p));
+    if (!meses.length) return {
+      titulo: 'Quem está em formação', lugar: 'formacao', caminho: [['Quem está em formação']],
+      html: guia('aguardando', 'Aqui vão aparecer as presenças dos servidores da escola nos <b>eventos formativos da rede</b>, para acompanhar e <b>justificar o ponto</b>.<br><small>Ainda não há presenças: elas entram quando os eventos registram a presença pelo QR do crachá no Portal.</small>') +
+        '<section class="panel"><p>Enquanto isso:</p>' +
+        acoes(link('#/certificados', 'Consultar certificados'), link('#/encontro/novo', 'Registrar a formação na escola', 'button-ghost')) + '</section>'
+    };
     return {
       titulo: 'Quem está em formação', lugar: 'formacao', caminho: [['Quem está em formação']],
       html: guia('presenca', 'As presenças dos servidores da escola nos <b>eventos formativos</b>, para acompanhar e <b>justificar o ponto</b>. Relatórios e fotos dos encontros ficam com quem organizou.') +
@@ -240,7 +246,7 @@
   AF.agendaChave = () => 'ae-' + (AF.acesso ? AF.acesso.escola : '');
   AF.agendaFontes = () => D.calendario.map((c) => ({ data: c.data, titulo: c.o, tipo: c.tipo }))
     .concat(D.encontros.map((e) => ({ data: e.data, inicio: e.inicio, fim: e.fim, titulo: FES().nome + ': ' + e.titulo, tipo: 'Encontro', onde: e.local, href: '#/encontro/' + e.id })));
-  AF.agendaTarefasIniciais = () => [
+  AF.agendaTarefasIniciais = () => AF.modoTeste === false ? [] : [
     { texto: 'Revisar o Nosso quadro (a cada 2 meses)', data: '2026-12-15' },
     { texto: 'Conferir o relatório da escola antes do recesso', data: '2026-12-18' },
     { texto: 'Responder os pedidos de correção em andamento', data: '' }

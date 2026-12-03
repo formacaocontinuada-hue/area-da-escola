@@ -315,7 +315,9 @@
           '<a class="af-opcao" href="#/conferencia"><b>Conferência de presença (várias pessoas, com a lista)</b><small>Anexe a lista assinada e marque quem participou. Quem fez o evento confere e gera.</small></a></div>')) +
         (novo ? AF.avisoExternos(true) + '<section class="panel af-form">' +
           campo('Formação', '<select id="pForm" data-muda="pedidoForm"><option value="">Escolha…</option>' + D.formacoes.map((x) => '<option value="' + x.id + '"' + (x.id === N.formacao ? ' selected' : '') + '>' + esc(x.nome) + '</option>').join('') + '</select>') +
-          campo('Qual certificado?', '<select id="pEvento"><option value="">Escolha…</option>' + evs.map((g) => '<option' + (g.nome === N.evento || evs.length === 1 ? ' selected' : '') + '>' + esc(g.nome) + '</option>').join('') + '</select>', 'Cada certificado tem um responsável, que recebe o pedido.') +
+          (N.formacao && !evs.length ? '<div class="af-caixa-dica"><p>Nesta formação o pedido não é feito por aqui, porque o certificado depende da lista de quem organizou.</p>' +
+            acoes(link('#/conferencia', 'Pedir a conferência de presença'), link('#/eventos', 'Ver os eventos com certificado', 'button-ghost')) + '</div>' :
+          campo('Qual certificado?', '<select id="pEvento"><option value="">Escolha…</option>' + evs.map((g) => '<option' + (g.nome === N.evento || evs.length === 1 ? ' selected' : '') + '>' + esc(g.nome) + '</option>').join('') + '</select>', 'Cada certificado tem um responsável, que recebe o pedido.')) +
           (PARTES(N.formacao).length ? selParte('pParte', N.formacao) : '') +
           campo('Nome completo da pessoa', '<input type="text" id="pNome" placeholder="Como deve sair no certificado, com acentos">') +
           campo('CPF (se souber)', '<input type="text" id="pCpf" inputmode="numeric" maxlength="14" data-mascara="cpf" autocomplete="off">', 'Ajuda a achar a pessoa no cadastro. Não aparece em nenhuma tela.') +
