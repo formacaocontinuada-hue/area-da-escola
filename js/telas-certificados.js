@@ -25,7 +25,7 @@
     return AF.certLinha({
       titulo: c.evento, selo: ativo ? '' : c.situacao, escolher: ativo ? c.id : '', caixa: true, marcado: !!AF.estado.marcados[c.id],
       meta: NOME_FORM(c.formacao) + ' · ' + c.data + ' · ' + c.horas + ' horas',
-      botoes: [{ acao: 'teste', txt: 'Ver', extra: ' data-t="abrir"', desligado: !ativo }, { acao: 'teste', txt: 'Baixar', extra: ' data-t="baixar"', desligado: !ativo },
+      botoes: [{ acao: 'teste', txt: 'Ver', extra: ' data-t="abrir" data-id="' + esc(c.id) + '"', desligado: !ativo }, { acao: 'teste', txt: 'Baixar', extra: ' data-t="baixar" data-id="' + esc(c.id) + '"', desligado: !ativo },
         ativo ? { href: '#/enviar/' + c.p + '/' + c.id, txt: 'Enviar' } : { acao: 'teste', txt: 'Enviar', desligado: true }, ativo ? { href: '#/corrigir/' + c.id, txt: 'Corrigir' } : { acao: 'teste', txt: 'Corrigir', desligado: true }]
     });
   }
@@ -62,7 +62,7 @@
       const lin = certs.filter((c) => c.formacao === f.id);
       return '<section class="stage"><h2>' + (i + 1) + '. ' + e(f.nome) + '</h2>' + (lin.length
         ? '<table><thead><tr><th>Formação ou evento</th><th>Unidade vinculada</th><th>Carga horária</th><th>Situação do registro</th><th>Código do certificado</th></tr></thead><tbody>' +
-          lin.map((c) => '<tr><td>' + e(c.evento) + '</td><td>' + e(p.escola) + '</td><td>' + c.horas + ' horas</td><td>' + e(c.situacao) + '</td><td>TESTE-' + e(c.id.toUpperCase()) + '</td></tr>').join('') + '</tbody></table>'
+          lin.map((c) => '<tr><td>' + e(c.evento) + '</td><td>' + e(p.escola) + '</td><td>' + c.horas + ' horas</td><td>' + e(c.situacao) + '</td><td>' + (AF.modoTeste === false ? e(c.id) : 'TESTE-' + e(c.id.toUpperCase())) + '</td></tr>').join('') + '</tbody></table>'
         : '<p class="empty-stage">Nenhuma participação disponível nesta formação até a data de emissão.</p>') + '</section>';
     }).join('');
     jan.document.open();
@@ -78,7 +78,7 @@
       '.teste{margin:0 0 14px;padding:8px 12px;border:1px dashed #d8a938;background:#fffbef;border-radius:6px}.document-footer{margin-top:16px;padding-top:10px;border-top:1px solid #c8d9ec;color:#58708d;font-size:11px;text-align:center}' +
       '@media(max-width:700px){body{padding:18px}.identification{grid-template-columns:1fr}.wide{grid-column:auto}.portal-logo{width:72px;height:72px}}@media print{body{padding:0}.actions,.teste{display:none}}' +
       '</style></head><body><main>' +
-      '<p class="teste">Versão de teste: dados de exemplo.</p>' +
+      (AF.modoTeste === false ? '' : '<p class="teste">Versão de teste: dados de exemplo.</p>') +
       '<header><img class="portal-logo" src="' + brasao + '" alt="Brasão do Portal SEMEC"><div class="brand"><p class="brand-name">Portal SEMEC — Área da Escola</p>' +
       '<p class="meta">Prefeitura Municipal de Tangará da Serra — MT</p><p class="meta">Secretaria Municipal de Educação — SEMEC</p><p class="meta">Departamento Pedagógico</p>' +
       '<h1>Relatório Individual de Participação e Certificação</h1></div></header>' +

@@ -25,9 +25,9 @@
     const n = AF.estado.fila.length;
     return offline()
       ? '<div class="af-pedido af-offline">' + guia('sem-conexao', '<b>Sem internet.</b> Pode continuar registrando: ' + (n ? '<b>' + n + (n > 1 ? ' presenças estão guardadas' : ' presença está guardada') + '</b> neste aparelho e vão' : 'as presenças ficam guardadas neste aparelho e vão') + ' sozinhas quando a internet voltar.') +
-        acoes(botao('internet', 'Teste: voltar a internet', 'button-ghost')) + '</div>'
+        acoes(botao('internet', 'Teste: voltar a internet', 'button-ghost af-teste')) + '</div>'
       : '<p class="af-online">' + pill('pill-ok', 'Com internet') + ' As presenças vão direto para o sistema. ' +
-        '<button class="af-link" type="button" data-acao="internet">Testar sem internet</button></p>';
+        '<button class="af-link af-teste" type="button" data-acao="internet">Testar sem internet</button></p>';
   }
 
   AF.TELAS.presenca = (partes) => {
@@ -89,7 +89,7 @@
         '</div>' + (faltam.length ? '' : guia('concluido', 'Todo mundo já está com presença.')) +
         acoes(botao('fecharManual', 'Voltar para o QR', 'button-ghost')) + '</section>';
     } else {
-      corpo = (AF.estado.ultimo && AF.estado.ultimo.alvo === id ? guia('presenca-confirmada', 'Pronto! Presença de <b>' + esc(AF.estado.ultimo.nome) + '</b> registrada às ' + esc(AF.estado.ultimo.hora) + (AF.estado.ultimo.guardada ? ' e guardada no aparelho.' : '.') + ' Pode ler o próximo.') : guia('camera', 'Toque em <b>Ler o QR do crachá</b> e aponte a câmera para o QR. Vai aparecer a foto, o nome e o cargo para você conferir.<br><small>No teste, o botão faz de conta que leu um crachá.</small>')) +
+      corpo = (AF.estado.ultimo && AF.estado.ultimo.alvo === id ? guia('presenca-confirmada', 'Pronto! Presença de <b>' + esc(AF.estado.ultimo.nome) + '</b> registrada às ' + esc(AF.estado.ultimo.hora) + (AF.estado.ultimo.guardada ? ' e guardada no aparelho.' : '.') + ' Pode ler o próximo.') : guia('camera', 'Toque em <b>Ler o QR do crachá</b> e aponte a câmera para o QR. Vai aparecer a foto, o nome e o cargo para você conferir.<br><small class="af-teste">No teste, o botão faz de conta que leu um crachá.</small>')) +
         '<div class="af-leitor">' + botao('lerQR', 'Ler o QR do crachá', 'button-primary af-botao-grande') +
         '<button class="af-link" type="button" data-acao="abrirManual">Esqueceu o crachá? Registro manual com documento</button>' +
         '<button class="af-link" type="button" data-acao="abrirLote" data-t="lista">Usou lista em papel? Anexar a lista assinada</button>' +

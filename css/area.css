@@ -366,3 +366,17 @@ button.tool-card { font: inherit; text-align: inherit; cursor: pointer; width: 1
 .af-repetir .af-h2 { margin: 2px 0 4px; }
 .af-linha .af-add { margin-top: 8px; grid-template-columns: minmax(0, 1fr) auto; align-items: end; }
 @media (max-width: 520px) { .af-linha .af-add { grid-template-columns: 1fr; } }
+
+/* Com o Apps Script ligado: as dicas do teste somem e aparece o "carregando" */
+.qs-api .af-teste { display: none !important; }
+.qs-carregando { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; background: rgba(243, 248, 254, 0.82); }
+.qs-carregando[hidden] { display: none; }
+.qs-carregando > div { display: grid; justify-items: center; gap: 8px; padding: 20px 26px; border-radius: 18px; background: #fff; box-shadow: var(--shadow-sm); }
+.qs-carregando img { width: 96px; height: 96px; object-fit: contain; }
+.qs-carregando p { margin: 0; color: var(--navy); font-weight: 700; }
+/* Leitor do QR da carteira (câmera) */
+.af-qr-camera { position: fixed; inset: 0; z-index: 95; display: grid; place-items: center; padding: 16px; background: rgba(6, 26, 56, 0.72); }
+.af-qr-camera > div { width: min(420px, 100%); display: grid; gap: 12px; padding: 18px; border-radius: 18px; background: #fff; box-shadow: var(--shadow-lg, 0 18px 40px rgba(6, 42, 90, 0.18)); }
+.af-qr-camera p { margin: 0; color: var(--navy); }
+.af-qr-camera video { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 12px; background: #0b1f45; }
+.af-qr-camera .field input { width: 100%; }

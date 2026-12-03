@@ -12,7 +12,7 @@
   if (AF.acesso && !(AF.acesso.ate > Date.now())) { AF.acesso = null; AF.gravar('ae-acesso', null); }
   if (AF.acesso) D.escola = AF.acesso.nome;
   AF.usuario = AF.acesso ? AF.ler('ae-usuario') : null;
-  if (AF.usuario && !D.equipe.some((f) => f.id === AF.usuario.id)) AF.usuario = null;
+  if (AF.usuario && AF.modoTeste !== false && !D.equipe.some((f) => f.id === AF.usuario.id)) AF.usuario = null; // com o Apps Script, a conferência é no api.js
 
   // Privacidade e Acessibilidade ficam só no rodapé (não no menu)
   const CENTRAL = 'https://formacaocontinuada-hue.github.io/central-certificados-semec/';
@@ -117,5 +117,6 @@
   });
   window.addEventListener('hashchange', () => AF.desenhar());
 
-  AF.desenhar();
+  // Com o Apps Script ligado, os dados chegam antes da primeira tela (no teste, já estão no exemplo)
+  (AF.preparar ? AF.preparar() : Promise.resolve()).then(() => AF.desenhar(), (e) => { console.error(e); AF.desenhar(); AF.aviso((e && e.message) || 'Não consegui carregar agora. Tente de novo.'); });
 })(window.AF);

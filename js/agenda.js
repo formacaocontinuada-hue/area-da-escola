@@ -77,7 +77,7 @@
             acoes(botao('novaTarefa', 'Pôr no planner')) + '</div>' +
           '<p class="af-titulo-secao">A fazer (' + abertas.length + ')</p>' + lista(abertas.map(tarefa), '<p class="af-quando">Nada para fazer. Muito bem!</p>') +
           (feitas.length ? '<details class="af-filtros"><summary>Feitas (' + feitas.length + ')</summary>' + lista(feitas.map(tarefa)) + acoes(botao('limparFeitas', 'Apagar as feitas', 'button-ghost')) + '</details>' : '') +
-          '<p class="af-quando">No teste, o planner fica guardado só neste aparelho. Na versão de verdade, fica no Portal.</p>', abertas.length + ' a fazer') +
+          '<p class="af-quando">' + (AF.modoTeste === false ? 'As tarefas do planner ficam guardadas neste aparelho.' : 'No teste, o planner fica guardado só neste aparelho.') + '</p>', abertas.length + ' a fazer') +
         (AF.agendaExtra ? AF.agendaExtra() : '')
     };
   };

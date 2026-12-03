@@ -39,7 +39,8 @@ window.AF = (function () {
   const hoje = () => { const t = new Date(); return t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0'); };
   const agora = () => { const t = new Date(); return String(t.getHours()).padStart(2, '0') + ':' + String(t.getMinutes()).padStart(2, '0'); };
   let seq = 100;
-  const novoId = (p) => p + (++seq);
+  // Identificação única (não repete depois de recarregar a página: o que é criado fica guardado no Apps Script)
+  const novoId = (p) => p + Date.now().toString(36) + (++seq);
 
   /* Peças das telas (usam os componentes do Portal) */
   function guia(fig, html) {
@@ -111,7 +112,8 @@ window.AF = (function () {
   function ler(chave) { try { return JSON.parse(localStorage.getItem(chave) || 'null'); } catch (e) { return null; } }
   function gravar(chave, v) { try { if (v == null) localStorage.removeItem(chave); else localStorage.setItem(chave, JSON.stringify(v)); } catch (e) { /* nada */ } }
 
-  const pessoa = (id) => D.pessoas.find((p) => p.id === id);
+  // Quem saiu do quadro continua nas presenças antigas: aparece com o nome, sem quebrar a tela
+  const pessoa = (id) => D.pessoas.find((p) => p.id === id) || (D.rede || []).find((p) => p.id === id) || (id ? { id, nome: 'Pessoa fora da lista', cargo: '', turmas: [], certificados: [], presencas: [] } : undefined);
   const turma = (id) => D.turmas.find((t) => t.id === id);
   const encontro = (id) => D.encontros.find((e) => e.id === id);
   const evento = (id) => D.eventos.find((e) => e.id === id);
