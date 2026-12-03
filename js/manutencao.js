@@ -6,7 +6,7 @@
   (o aparelho fica liberado até abrir manutencao.html?bloquear).
 */
 (function () {
-  var EM_MANUTENCAO = true;
+  var EM_MANUTENCAO = false;
   var livre = false;
   try { livre = localStorage.getItem('portal-semec-liberado') === '1'; } catch (e) { livre = false; }
   if (EM_MANUTENCAO && !livre && !/manutencao\.html$/.test(location.pathname)) {
