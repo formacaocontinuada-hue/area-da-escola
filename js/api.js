@@ -243,18 +243,20 @@
     if (C.motivo === 'Nome errado' && !v('cNome')) { AF.aviso('Escreva o nome correto.'); return; }
     if (C.motivo === 'Horas erradas' && !v('cHoras')) { AF.aviso('Escreva a carga horária certa.'); return; }
     if (C.motivo === 'Outro motivo' && !v('cDetalhe')) { AF.aviso('Explique o que está errado.'); return; }
-    if (C.motivo === 'Falta um encontro ou evento' && !v('cParte')) { AF.aviso('Diga qual encontro ou evento está faltando.'); return; }
-    if (C.motivo === 'Horas erradas' && c.partes === 'etapa1' && !v('cParte')) { AF.aviso('Escolha em qual evento foi.'); return; }
-    AF.api('escola.pedido', { tipo: 'corrigir', idCertificado: c.id, motivo: C.motivo, parte: v('cParte'), nomeCorreto: v('cNome'), horas: v('cHoras'), detalhe: v('cDetalhe') }, 'Enviando o pedido…')
+    const partes = (AF.lerVarios('cParte') || []).flatMap((x) => $('cParte') && $('cParte').tagName === 'INPUT' ? x.split(';').map((y) => y.trim()).filter(Boolean) : [x]);
+    if (C.motivo === 'Falta um encontro ou evento' && !partes.length) { AF.aviso('Diga qual encontro ou evento está faltando.'); return; }
+    if (C.motivo === 'Horas erradas' && c.partes === 'etapa1' && !partes.length) { AF.aviso('Escolha em qual evento foi.'); return; }
+    AF.api('escola.pedido', { tipo: 'corrigir', idCertificado: c.id, motivo: C.motivo, parte: partes[0] || '', partes, nomeCorreto: v('cNome'), horas: v('cHoras'), detalhe: v('cDetalhe') }, 'Enviando o pedido…')
       .then((r) => { D.pedidos = r.pedidos; AF.estado.corrigir = null; AF.aviso('Pedido ' + r.protocolo + ' enviado para ' + r.para + '.'); location.hash = '#/pedidos'; }, falhou);
   };
   AF.ACOES.enviarNaoRecebi = () => {
     const v = (id) => ($(id) || { value: '' }).value.trim();
     if (!v('pForm') || !v('pEvento')) { AF.aviso('Escolha a formação e o certificado.'); return; }
     if (v('pNome').split(/\s+/).length < 2) { AF.aviso('Escreva o nome completo da pessoa.'); return; }
-    if ($('pParte') && !v('pParte')) { AF.aviso('Escolha em qual evento a pessoa esteve.'); return; }
+    const partesN = AF.lerVarios('pParte');
+    if (partesN && !partesN.length) { AF.aviso('Marque em qual evento (ou quais) a pessoa esteve.'); return; }
     const cpf = v('pCpf'); $('pCpf').value = ''; // o CPF vai só para a planilha restrita de pedidos
-    AF.api('escola.pedido', { tipo: 'naoRecebi', evento: v('pEvento'), parte: v('pParte'), nomeCompleto: v('pNome'), cpf, horas: v('pHoras'), detalhe: v('pDetalhe') }, 'Enviando o pedido…')
+    AF.api('escola.pedido', { tipo: 'naoRecebi', evento: v('pEvento'), parte: (partesN || [])[0] || '', partes: partesN || [], nomeCompleto: v('pNome'), cpf, horas: v('pHoras'), detalhe: v('pDetalhe') }, 'Enviando o pedido…')
       .then((r) => { D.pedidos = r.pedidos; AF.estado.novoPedido = { formacao: '', evento: '' }; AF.estado.pedidosFiltro = 'andamento'; AF.aviso('Pedido ' + r.protocolo + ' enviado para ' + r.para + '.'); location.hash = '#/pedidos'; }, falhou);
   };
 

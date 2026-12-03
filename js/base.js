@@ -122,13 +122,29 @@ window.AF = (function () {
   const estaNa = (p, tid) => (p.turmas || []).includes(tid);
   const turmasDe = (p) => (p.turmas || []).map(turma).filter(Boolean);
 
+  /* Vários eventos marcáveis (03/12/2026): caixinhas com busca quando a lista é grande. */
+  function varios(id, rotulo, lista, marcados, ajuda) {
+    const m = marcados || [];
+    const busca = lista.length > 8 ? '<input type="search" data-filtra="' + id + '" placeholder="Procurar o evento" autocomplete="off" style="margin-bottom:8px">' : '';
+    return '<div class="field"><span>' + esc(rotulo) + '</span>' + busca +
+      '<div class="af-conf-lista" id="' + id + '" style="max-height:260px;overflow:auto">' +
+      lista.map((x) => '<label class="check" data-busca="' + esc(String(x).toLowerCase()) + '"><input type="checkbox" data-muda="varios" value="' + esc(x) + '"' + (m.indexOf(x) >= 0 ? ' checked' : '') + '><span>' + esc(x) + '</span></label>').join('') +
+      '</div>' + '<small class="af-dica">' + (ajuda ? ajuda + ' ' : '') + 'Pode marcar <b>mais de um</b>.</small></div>';
+  }
+  function lerVarios(id) {
+    const el = document.getElementById(id);
+    if (!el) return null;
+    if (el.tagName === 'INPUT' || el.tagName === 'SELECT') return el.value.trim() ? [el.value.trim()] : [];
+    return [...el.querySelectorAll('input[type=checkbox]:checked')].map((x) => x.value);
+  }
+
   function registrar(oque) {
     D.registro.unshift({ quando: 'agora', quem: AF.usuario ? AF.usuario.nome : '', oque });
   }
 
   return {
     PORTAL, D, esc, iniciais, mascote, dataBR, hoje, agora, novoId, guia, cartao, painel, linha, lista, pill, botao, link, acoes, campo, barra,
-    certLinha, pessoaCert, aviso, copiar, ler, gravar, pessoa, turma, encontro, evento, formadorPorId, registrar, estaNa, turmasDe,
+    certLinha, pessoaCert, varios, lerVarios, aviso, copiar, ler, gravar, pessoa, turma, encontro, evento, formadorPorId, registrar, estaNa, turmasDe,
     TELAS: {}, ACOES: {}, MUDANCAS: {}, estado: {}, usuario: null, desenhar: () => {}
   };
 })();

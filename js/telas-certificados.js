@@ -9,16 +9,15 @@
   const NOME_FORM = (id) => (D.formacoes.find((f) => f.id === id) || {}).nome || id;
   // Formação cujo certificado junta vários eventos no verso (ex.: Etapa I): na correção, pede em qual evento foi.
   const PARTES = (id) => (D.formacoes.find((f) => f.id === id) || {}).partes || [];
-  const selParte = (id, form, atual) => campo('Em qual evento da ' + NOME_FORM(form) + '?', '<select id="' + id + '"><option value="">Escolha…</option>' +
-    PARTES(form).map((x) => '<option' + (x === atual ? ' selected' : '') + '>' + esc(x) + '</option>').join('') + '</select>',
-    'O verso do certificado descreve cada participação. Escolhendo o evento certo, o certificado sai corrigido no lugar certo.');
+  const selParte = (id, form) => AF.varios(id, 'Em qual evento (ou quais eventos) da ' + NOME_FORM(form) + '?', PARTES(form), [],
+    'O verso do certificado descreve cada participação. Escolhendo os eventos certos, o certificado sai corrigido no lugar certo.');
   // Lista de "qual encontro": a do certificado (Etapa I, Etapa II da escola, ProLEEI) ou a da formação
   const PARTES_CERT = (c) => (D.partes && c.partes && (D.partes[c.partes] || []).length ? D.partes[c.partes] : PARTES(c.formacao));
   const campoParte = (c, rotulo, ajuda) => {
     const lista = PARTES_CERT(c);
     return lista.length
-      ? campo(rotulo, '<select id="cParte"><option value="">Escolha…</option>' + lista.map((x) => '<option>' + esc(x) + '</option>').join('') + '</select>', ajuda)
-      : campo(rotulo, '<input type="text" id="cParte" maxlength="150" placeholder="Nome do encontro ou evento e a data">', ajuda);
+      ? AF.varios('cParte', rotulo, lista, [], ajuda)
+      : campo(rotulo, '<input type="text" id="cParte" maxlength="300" placeholder="Nome do encontro ou evento e a data (se forem vários, separe por ;)">', ajuda);
   };
   /* Aviso em vermelho: certificados que a SEMEC não emite */
   AF.avisoExternos = (curto) => {
@@ -223,8 +222,8 @@
         '<p class="af-rotulo">O que está errado?</p><div class="af-opcoes">' + MOTIVOS.map((m) => '<button type="button" class="af-opcao' + (C.motivo === m ? ' escolhida' : '') + '" data-acao="motivo" data-v="' + esc(m) + '"><b>' + esc(m) + '</b></button>').join('') + '</div>' +
         (C.motivo ? '<section class="panel af-form">' +
           (C.motivo === 'Nome errado' ? campo('Nome correto', '<input type="text" id="cNome" placeholder="Nome completo, com acentos">') : '') +
-          (C.motivo === 'Falta um encontro ou evento' ? campoParte(c, 'Qual encontro ou evento está faltando?', 'Assim quem fez a formação já inclui o encontro certo no verso do certificado.')
-            : (C.motivo === 'Horas erradas' && c.partes === 'etapa1' ? campoParte(c, 'Em qual evento da Etapa I está o erro?', 'O pedido vai para a ilha que fez esse evento.') : '')) +
+          (C.motivo === 'Falta um encontro ou evento' ? campoParte(c, 'Qual encontro ou evento está faltando? (pode ser mais de um)', 'Assim quem fez a formação já inclui o encontro certo no verso do certificado.')
+            : (C.motivo === 'Horas erradas' && c.partes === 'etapa1' ? campoParte(c, 'Em qual evento da Etapa I está o erro? (pode ser mais de um)', 'O pedido vai para a ilha que fez esse evento.') : '')) +
           (C.motivo === 'Horas erradas' ? campo('Carga horária certa (horas)', '<input type="number" id="cHoras" min="1">') : '') +
           campo('Explique' + (C.motivo === 'Outro motivo' ? '' : ' (se precisar)'), '<textarea id="cDetalhe" rows="3" placeholder="Não escreva CPF aqui."></textarea>') +
           acoes(botao('enviarCorrigir', 'Enviar o pedido'), link('#/servidor/' + p.id, 'Cancelar', 'button-ghost')) + '</section>' : '')
@@ -237,7 +236,7 @@
     if (C.motivo === 'Nome errado' && !v('cNome')) { AF.aviso('Escreva o nome correto.'); return; }
     if (C.motivo === 'Horas erradas' && !v('cHoras')) { AF.aviso('Escreva a carga horária certa.'); return; }
     if (C.motivo === 'Outro motivo' && !v('cDetalhe')) { AF.aviso('Explique o que está errado.'); return; }
-    const parte = v('cParte');
+    const parte = (AF.lerVarios('cParte') || []).join('; ');
     if (C.motivo === 'Falta um encontro ou evento' && !parte) { AF.aviso('Diga qual encontro ou evento está faltando.'); return; }
     if (C.motivo === 'Horas erradas' && c.partes === 'etapa1' && !parte) { AF.aviso('Escolha em qual evento foi.'); return; }
     D.pedidos.unshift({ id: AF.novoId('m'), tipo: 'corrigir', pessoa: p.nome, certificado: c.evento + (parte ? ' (' + parte + ')' : ''), motivo: C.motivo, para: c.responsavel, data: hojeBR(), situacao: 'Em andamento', resposta: '', visto: true });
@@ -338,7 +337,7 @@
     const f = AF.estado.pedidosFiltro;
     const mostra = D.pedidos.filter((m) => f === 'todos' || (f === 'andamento' ? m.situacao === 'Em andamento' : m.situacao !== 'Em andamento'));
     const chip = (v, t) => '<button class="af-chip" type="button" data-acao="filtroPedidos" data-v="' + v + '" aria-pressed="' + (f === v) + '">' + t + '</button>';
-    const N = AF.estado.novoPedido; const evs = D.eventosCert.gerados.filter((g) => !N.formacao || g.formacao === N.formacao);
+    const N = AF.estado.novoPedido; const evs = (D.eventosCert.pedido || D.eventosCert.gerados).filter((g) => !N.formacao || g.formacao === N.formacao);
     const novo = partes[1] === 'novo';
     return {
       titulo: 'Pedidos de correção', lugar: 'pedidos', caminho: novo ? [['Pedidos de correção', '#/pedidos'], ['Participou e não recebeu']] : [['Pedidos de correção']],
@@ -372,7 +371,7 @@
     const v = (id) => document.getElementById(id).value.trim();
     if (!v('pForm') || !v('pEvento')) { AF.aviso('Escolha a formação e o evento.'); return; }
     if (v('pNome').split(/\s+/).length < 2) { AF.aviso('Escreva o nome completo da pessoa.'); return; }
-    const ev = D.eventosCert.gerados.find((g) => g.nome === v('pEvento'));
+    const ev = (D.eventosCert.pedido || D.eventosCert.gerados).find((g) => g.nome === v('pEvento'));
     const parteEl = document.getElementById('pParte'); const parte = parteEl ? parteEl.value : '';
     if (parteEl && !parte) { AF.aviso('Escolha em qual evento a pessoa esteve.'); return; }
     document.getElementById('pCpf').value = ''; // o CPF vai só para conferência, não fica na tela
