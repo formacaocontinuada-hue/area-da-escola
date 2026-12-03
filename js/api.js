@@ -169,11 +169,28 @@
     const jan = baixar ? null : window.open('', '_blank');
     AF.api('cert.pdf', { id }, baixar ? 'Baixando o certificado…' : 'Abrindo o certificado…').then((r) => {
       const bin = atob(r.pdf); const bytes = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-      const url = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
-      if (baixar) { const a = document.createElement('a'); a.href = url; a.download = r.nome; document.body.appendChild(a); a.click(); a.remove(); }
-      else if (jan) jan.location.href = url; else window.open(url, '_blank');
-      setTimeout(() => URL.revokeObjectURL(url), 60000);
-    }, (e) => { if (jan) jan.close(); falhou(e); });
+      const nome = r.nome || 'Certificado.pdf';
+      return AF.pdfComTitulo(bytes, r.titulo || nome.replace(/\.pdf$/i, '')).then((pronto) => {
+        const arq = new Blob([pronto], { type: 'application/pdf' });
+        // Ver: o nome do arquivo vai junto (quem salvar pelo visualizador já recebe o nome certo).
+        const url = URL.createObjectURL(typeof File === 'function' ? new File([arq], nome, { type: 'application/pdf' }) : arq);
+        if (baixar) { const a = document.createElement('a'); a.href = url; a.download = nome; document.body.appendChild(a); a.click(); a.remove(); }
+        else if (jan) { try { jan.document.title = nome; } catch (e) {} jan.location.href = url; } else window.open(url, '_blank');
+        setTimeout(() => URL.revokeObjectURL(url), 120000);
+      });
+    }).catch((e) => { if (jan) jan.close(); falhou(e); });
+  };
+  /* O PDF sai do Drive com um título interno de rascunho (TEMP_CERT_…). Troca pelo nome do certificado; se não der, abre como veio. */
+  let pdfLibTitulo = null;
+  AF.pdfComTitulo = (bytes, titulo) => {
+    if (!pdfLibTitulo) pdfLibTitulo = window.PDFLib ? Promise.resolve(window.PDFLib) : new Promise((ok, falha) => {
+      const s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js';
+      s.onload = () => ok(window.PDFLib); s.onerror = () => { pdfLibTitulo = null; falha(new Error('sem pdf-lib')); }; document.head.appendChild(s);
+    });
+    return pdfLibTitulo.then((L) => L.PDFDocument.load(bytes, { updateMetadata: false })).then((doc) => {
+      doc.setTitle(titulo, { showInWindowTitleBar: true }); doc.setProducer('Portal SEMEC'); doc.setCreator('Portal SEMEC');
+      return doc.save();
+    }).catch(() => bytes);
   };
   const testeOriginal = AF.ACOES.teste;
   AF.ACOES.teste = (el, ev) => {
