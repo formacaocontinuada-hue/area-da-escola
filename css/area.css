@@ -242,7 +242,7 @@
 .af-codigo-campo input { font-size: 1.6rem !important; letter-spacing: 0.4em; text-align: center; }
 .af-teste { margin: 0; padding: 8px 12px; border-radius: 10px; background: #fffbef; border: 1px dashed var(--gold); font-size: 0.9rem; }
 .af-entrada-rodape { margin: 4px 0 0; }
-.af-nomes button > span:only-child { display: block; text-align: left; }
+.af-nomes button > span:only-child:not(.af-ini) { display: block; text-align: left; }
 .auth-page .af-robo { bottom: 12px; right: 12px; }
 
 /* Área da Escola: números do Início */
