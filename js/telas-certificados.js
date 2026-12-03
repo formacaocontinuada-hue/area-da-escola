@@ -159,7 +159,7 @@
     const sel = (id, vals, atual, todos) => '<select id="' + id + '" data-muda="filtroCert">' + (todos ? '<option value="">' + todos + '</option>' : '') + vals.map((v) => '<option value="' + esc(v[0]) + '"' + (String(v[0]) === String(atual) ? ' selected' : '') + '>' + esc(v[1]) + '</option>').join('') + '</select>';
     return {
       titulo: 'Consultar certificados', lugar: 'certificados', caminho: [['Consultar certificados']],
-      html: guia('certificados-emitido', 'Aqui estão os certificados da <b>sua escola</b>. Para outro servidor da rede, digite o nome. O CPF nunca aparece.') +
+      html: guia('certificados-emitido', 'Aqui estão os certificados da <b>sua escola</b>. Para qualquer servidor da rede (de outra escola, ou que mudou de escola), digite <b>nome e sobrenome</b>: dá para ver, baixar, mandar por e-mail e pedir correção. O CPF nunca aparece.') +
         '<div class="af-numeros">' +
           '<span><b>' + ativos.length + '</b><span>certificados ativos</span></span>' +
           '<span><b>' + new Set(ativos.map((c) => c.p)).size + '</b><span>servidores com certificado</span></span>' +
@@ -167,7 +167,9 @@
         '</div>' +
         '<section class="panel af-form">' +
           '<label class="af-busca"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg><span class="sr-only">Nome do servidor</span>' +
-          '<input id="busca" data-busca-cert type="search" placeholder="Nome do servidor (pelo menos 3 letras)" value="' + esc(F.termo) + '" autocomplete="off"></label>' +
+          '<input id="busca" data-busca-cert type="search" placeholder="Nome e sobrenome (procura na rede toda)" value="' + esc(F.termo) + '" autocomplete="off"></label>' +
+          (termo.length >= 3 && termo.split(/\s+/).filter((x) => x.length >= 2).length < 2
+            ? '<p class="af-quando">Com <b>nome e sobrenome</b> a pesquisa vai na <b>rede toda</b> (servidor de outra escola, quem mudou de escola).</p>' : '') +
           '<details class="af-filtros"' + (AF.estado.filtrosAbertos ? ' open' : '') + '><summary>Filtros: <b>' + esc(F.ano) + ' · ' + esc(F.formacao ? NOME_FORM(F.formacao) : 'todas as formações') + ' · ' + esc(F.situacao || 'todas as situações') + '</b></summary>' +
           '<div class="af-tres">' + campo('Ano', sel('fAno', anos().map((a) => [a, a]), F.ano)) +
             campo('Formação', sel('fForm', D.formacoes.map((f) => [f.id, f.nome]), F.formacao, 'Todas')) +
