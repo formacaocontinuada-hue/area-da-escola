@@ -25,6 +25,7 @@
     return '<section class="af-aviso-vermelho" role="note"><p class="kicker">Atenção</p><h2>Certificados que não são emitidos pela SEMEC</h2>' +
       '<p>Cursos e eventos de <b>outras instituições</b> (SEDUC-MT, MEC/AVAMEC, universidades, SEBRAE e outras) têm o certificado emitido por quem promoveu. ' +
       'A SEMEC não gera, não corrige e não reemite esses certificados: procure a instituição.</p>' +
+      '<p><b>Seminário de Educação Especial Inclusiva (30/04/2026):</b> conforme o Art. 5º da Errata à Instrução Normativa nº 004/2026/SEMEC (04/12/2026), as presenças registradas no período vespertino são válidas para os dois períodos, contando uma carga horária única para a contagem de pontos. O certificado da tarde, emitido pela SEMEC, vale pelo seminário inteiro.</p>' +
       (lista.length && !curto ? '<ul>' + lista.map((x) => '<li><b>' + esc(x.evento) + '</b> — emitido por ' + esc(x.quem) + (x.como ? '. ' + esc(x.como) : '') + '</li>').join('') + '</ul>' : '') +
       (curto ? '<p><a href="#/eventos">Ver a lista</a></p>' : '') + '</section>';
   };
