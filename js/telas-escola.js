@@ -239,7 +239,7 @@
     titulo: 'Nosso quadro', lugar: 'quadro', caminho: [['Nosso quadro']],
     html: guia('area-formador-04', 'O <b>Nosso quadro</b> agora é um lugar próprio: os servidores da escola, a foto, o crachá e o perfil do professor.') +
       '<section class="panel"><ul class="af-construcao"><li>Ver, incluir e marcar a saída de servidores (a saída não apaga a pessoa nem os certificados)</li><li>Conferir a foto e emitir o crachá</li><li>O CPF nunca aparece na tela</li></ul>' +
-      acoes(QUADRO ? '<a class="button button-primary" href="' + QUADRO + '" target="_blank" rel="noopener">Abrir o Nosso quadro</a>' : botao('teste', 'Abrir o Nosso quadro', 'button-primary', ' data-t="quadro"')) + '</section>'
+      acoes(QUADRO ? '<a class="button button-primary" href="' + QUADRO + '">Abrir o Nosso quadro</a>' : botao('teste', 'Abrir o Nosso quadro', 'button-primary', ' data-t="quadro"')) + '</section>'
   });
 
   /* ========== CALENDÁRIO E PLANNER (tela em agenda.js, igual à do Formador) ========== */

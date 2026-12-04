@@ -65,7 +65,7 @@
       titulo: 'Calendário e planner', lugar: 'calendario', caminho: [['Calendário e planner']],
       html: guia('calendario-planner', 'Aqui ficam as <b>datas que vêm</b> e o seu <b>planner</b>. Toque em <b>Pôr no Google Agenda</b> para guardar uma data na sua agenda do Google.') +
         '<div class="tool-grid">' +
-          '<a class="tool-card" href="' + AF.PORTAL + 'calendario.html" target="_blank" rel="noopener"><img class="tool-card-icon" src="' + AF.mascote('documentos') + '" alt="" width="88" height="88"><strong>Calendário escolar em PDF</strong><small>O calendário oficial do ano letivo. Abre em outra aba.</small></a>' +
+          '<a class="tool-card" href="' + AF.PORTAL + 'calendario.html?de=area-' + (AF.AREA || 'escola') + '"><img class="tool-card-icon" src="' + AF.mascote('documentos') + '" alt="" width="88" height="88"><strong>Calendário escolar em PDF</strong><small>O calendário oficial do ano letivo. Abre em outra aba.</small></a>' +
           '<button class="tool-card" type="button" data-acao="seguirAgenda"><img class="tool-card-icon" src="' + AF.mascote('comunicado') + '" alt="" width="88" height="88"><strong>Seguir no Google Agenda</strong><small>As datas da rede aparecendo sozinhas na sua agenda.</small></button>' +
         '</div>' +
         painel('Calendário', 'Datas', '<div class="af-chips">' + chip('semana', 'Próximos 7 dias') + chip('proximas', 'Todas as próximas') + chip('passadas', 'Já passaram') + '</div>' +
