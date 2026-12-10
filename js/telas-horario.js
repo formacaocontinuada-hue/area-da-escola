@@ -1006,7 +1006,7 @@
         window.localStorage.setItem(chaveLocal(), JSON.stringify(instantaneo()));
         porId('local-status').textContent = 'Guardado em ' + new Date().toLocaleString('pt-BR') + '.';
         mensagem('Horário guardado. Ele não foi publicado.', 'sucesso');
-        if (!exemplo && AF.modoTeste === false && AF.api) AF.api('horario.salvarGrade', { grade: instantaneo() }, 'Guardando o horário…').then(() => mensagem('Horário guardado também na planilha da SEMEC.', 'sucesso'), (e) => mensagem('Guardei neste aparelho. A planilha ainda não recebeu: ' + e.message, 'erro'));
+        if (!exemplo && AF.modoTeste === false && AF.api) AF.api('horario.salvarGrade', { grade: instantaneo() }, null).then(() => mensagem('Horário guardado também na planilha da SEMEC.', 'sucesso'), (e) => { if (!(AF.horarioSemPlanilha && AF.horarioSemPlanilha.test(e.message))) mensagem('Guardei neste aparelho. A planilha ainda não recebeu: ' + e.message, 'erro'); });
       } catch (erro) { mensagem('Não foi possível salvar neste navegador. O armazenamento pode estar cheio ou bloqueado.', 'erro'); }
     }
 

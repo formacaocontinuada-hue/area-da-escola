@@ -53,11 +53,14 @@
   }
   let B = null;
   let avisouFalha = false;
+  // Enquanto o Horario.gs não estiver instalado na API, a planilha responde "ação desconhecida": guarda só no aparelho, sem assustar a escola.
+  const SEM_PLANILHA = /desconhecid|não existe|nao existe|not found/i;
+  AF.horarioSemPlanilha = SEM_PLANILHA;
   function base() { if (!B) B = lerBase() || baseVazia(); return B; }
   function escola() { return base().escolas[0]; }
   function salvar(msg) {
     AF.gravar(chaveLocal(), B);
-    if (AF.modoTeste === false && AF.api) AF.api('horario.salvar', { base: B }).catch((e) => { if (!avisouFalha) { avisouFalha = true; AF.aviso('Guardei neste aparelho. A planilha ainda não recebeu: ' + e.message); } });
+    if (AF.modoTeste === false && AF.api) AF.api('horario.salvar', { base: B }).catch((e) => { if (!avisouFalha && !SEM_PLANILHA.test(e.message)) { avisouFalha = true; AF.aviso('Guardei neste aparelho. A planilha ainda não recebeu: ' + e.message); } });
     if (msg) AF.aviso(msg);
   }
   /** O gerador usa esta base. Sem turmas, ele mostra o caminho para o cadastro. */
@@ -67,7 +70,7 @@
   AF.horarioCarregar = function () {
     if (carregou || AF.modoTeste !== false || !AF.api) return Promise.resolve(false);
     carregou = true;
-    return AF.api('horario.ler', null, 'Abrindo o horário da escola…').then((r) => {
+    return AF.api('horario.ler', null).then((r) => {
       let trouxe = false;
       if (r && r.base) { B = r.base; AF.gravar(chaveLocal(), B); trouxe = true; }
       if (r && r.grade && !AF.ler('ae-horario-previa-' + chaveEscola())) { AF.gravar('ae-horario-previa-' + chaveEscola(), r.grade); trouxe = true; }
